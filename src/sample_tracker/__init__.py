@@ -28,16 +28,18 @@ def create_app():
     )
 
 # App Configuration ----
-    config_path = "config.yaml"
+    file_dir = Path(__file__).parent
+    config_path = "../../config/config.yaml"
     default_config_path_used = False
     try:
         config_path = os.environ["APP_CONFIG_PATH"]
     except:
         default_config_path_used = True
 
+    combined_path = file_dir / config_path
     # Read the main configuration
     app.config.from_file(
-        Path().resolve() / config_path,
+        combined_path.resolve(),
         load = lambda s: yaml.load(s, Loader = yaml.Loader)
     )
     # Read any environment variables which might overrule the config file

@@ -28,7 +28,8 @@ from pathlib import Path
 from opinionated_mixins.contrib.odmantic.activity import ODManticMixinMetaclass
 
 # load config to get app version information
-with open(Path(os.environ.get("APP_CONFIG_PATH", "config.yaml")).resolve(), "r") as f:
+config_path = Path(__file__).parent / os.environ.get("APP_CONFIG_PATH", "../../config/config.yaml")
+with open(config_path.resolve(), "r") as f:
     config = yaml.load(f, Loader=yaml.Loader)
 
 class EnumExtra:
