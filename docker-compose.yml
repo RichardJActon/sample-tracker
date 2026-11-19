@@ -193,6 +193,8 @@ services:
         ###
         uv sync --locked --all-extras --dev
         # uv run flask --app src/sample_tracker run --host=0.0.0.0
+        # command to server with uWSGI
+        # uwsgi --http 0.0.0.0:5000 --master -p 4 --file wsgi.py --callable app
         uv run flask --debug --app src/sample_tracker run --host=0.0.0.0
     volumes:
       - ./:/app
