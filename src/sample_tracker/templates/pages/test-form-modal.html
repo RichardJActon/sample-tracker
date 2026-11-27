@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#wizardModal">
+  Open Wizard
+</button>
+{% include 'form-modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('static', filename='js/test-form-modal.js') }}"></script>
+{% endblock %}

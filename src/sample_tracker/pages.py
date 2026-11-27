@@ -1,4 +1,5 @@
 # Pages ---- 
+import sample_tracker
 from sample_tracker.datamodel import (
     Project,
     Sample,
@@ -11,7 +12,9 @@ from sample_tracker.permissions import (
     get_current_person,
     can_person_edit_project,
 )
-from sample_tracker.utility import get_form
+from sample_tracker.utility import (
+    get_form,
+)
 from odmantic import ObjectId
 from flask import (
     Blueprint,
@@ -20,8 +23,26 @@ from flask import (
     current_app,
     Response,
 )
+
+# test
+from sample_tracker.restriction_definitions import onboarding_questions
+from sample_tracker.restriction_definitions import screening_qs_conf
+
 def construct_bp(engine):
     bp = Blueprint("pages", __name__)
+
+    @bp.route("/test-form-modal", methods = ["POST", "get"])
+    @requires_auth
+    def test_form_model():
+        form_data = {}
+        return render_template(
+            "pages/test-form-modal.html",
+            # osf = flatten_conditionals(onboarding_questions),
+            # osf = jsonify_conditionals(onboarding_questions),
+            osf = onboarding_questions,
+            # osf = screening_qs_conf,
+            form_data = form_data
+        )
 
     # @bp.route("/search")
     # @requires_auth
