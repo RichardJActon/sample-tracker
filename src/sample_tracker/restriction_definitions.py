@@ -2,12 +2,11 @@ from sample_tracker.datamodel import (
     Restriction,
     RestrictionDefinition
 )
-import json
+from sample_tracker.utility import (
+    read_config,
+    read_and_deref_json5,
+)
 
-def read_config(path):
-    with open(path, "r") as file:
-        data = json.load(file)
-    return data
 
 HTA = RestrictionDefinition(
     name = Restriction.HTA, # "HTA",
@@ -30,3 +29,4 @@ Radiation = RestrictionDefinition(
     # requirements = read_config('./config/radiation-requirements.json')
 )
 
+onboarding_questions = read_and_deref_json5("./config/onboarding-questions.json5")

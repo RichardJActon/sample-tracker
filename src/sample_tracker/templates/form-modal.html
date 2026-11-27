@@ -1,0 +1,175 @@
+<!-- Wizard Modal Form -->
+
+<!--
+Expects:
+a dict called `osf` derived from reading and Open Survey Format json file
+a dict called `form_data` with existing state of form data
+-->
+{% set collections = osf.collections %}
+
+{% set form_id = "modal-survey-test"%}
+<div class="row">
+	<h1>
+		Modal survey testing
+	</h1>
+</div>
+
+<!-- Form input type macros -->
+
+{% macro bool_elem(elem, elem_id, collection, col_id) %}
+<div {% if elem.data.condition %} hidden {% endif %}>
+	<div class="form-check">
+		<label for="{{col_id}}-{{elem_id}}" class="form-check-label">
+			{{- elem.data.label -}}
+		</label>
+		<input id="{{col_id}}-{{elem_id}}" name="{{col_id}}-{{elem_id}}" form="{{form_id}}" type="checkbox"
+			class="form-check-input dynamic-form" {% if form_data.get(col_id, {}).get(elem_id, False)==True %} checked {%
+			endif %} {% if elem.data.condition %} data-condition='{{elem.data.condition|tojson}}' {% endif %}
+			data-qtype="Boolean">
+	</div>
+</div>
+{% endmacro %}
+
+{% macro num_elem(elem, elem_id, collection, col_id) %}
+<div {% if elem.data.condition %} hidden {% endif %}>
+	<label for="{{col_id}}-{{elem_id}}" class="form-label">
+		{{- elem.data.label -}}
+	</label>
+	<input id="{{col_id}}-{{elem_id}}" name="{{col_id}}-{{elem_id}}" form="{{form_id}}" type="number"
+		class="form-control dynamic-form" value="{{ form_data.get(col_id, {}).get(elem_id, '') }}" {% if elem.data.min %}
+		min={{elem.data.min}} {% endif %} {% if elem.data.max %} max={{elem.data.max}} {% endif %} {% if
+		elem.data.placeholder %} placeholder="{{elem.data.placeholder}}" {% endif %} {% if elem.data.condition %}
+		data-condition='{{elem.data.condition|tojson}}' {% endif %} data-qtype="Number">
+</div>
+{% endmacro %}
+
+{% macro date_elem(elem, elem_id, collection, col_id) %}
+<div {% if elem.data.condition %} hidden {% endif %}>
+	<label for="{{col_id}}-{{elem_id}}" class="form-label">
+		{{- elem.data.label -}}
+	</label>
+	<input id="{{col_id}}-{{elem_id}}" name="{{col_id}}-{{elem_id}}" form="{{form_id}}" type="date"
+		class="form-control dynamic-form" value="{{ form_data.get(col_id, {}).get(elem_id, '') }}" {% if elem.data.min %}
+		min={{elem.data.min}} {% endif %} {% if elem.data.max %} max={{elem.data.max}} {% endif %} {% if
+		elem.data.placeholder %} placeholder="{{elem.data.placeholder}}" {% endif %} {% if elem.data.placeholder %}
+		accuracy="{{elem.data.day}}" {% endif %} {% if elem.data.condition %}
+		data-condition='{{elem.data.condition|tojson}}' {% endif %} data-qtype="Date">
+</div>
+{% endmacro %}
+
+{% macro select_one_elem(elem, elem_id, collection, col_id) %}
+<div id="{{col_id}}_{{elem_id}}_label" class="text" data-qtype="SelectOne" {% if elem.data.condition %} hidden {% endif
+	%}>
+	{{- elem.data.label -}}
+	{% for option_id in elem.data.options.displayOrder %}
+	{% set option = elem.data.options.options[option_id] %}
+	<div class="form-check">
+		<label for="{{col_id}}-{{elem_id}}-{{option_id}}" class="form-check-label">
+			{{- option.label -}}
+		</label>
+		<input id="{{col_id}}-{{elem_id}}-{{option_id}}" name="{{col_id}}-{{elem_id}}" value="{{option_id}}"
+			form="{{form_id}}" type="radio" class="form-check-input dynamic-form" {% if elem.data.condition %}
+			data-condition='{{elem.data.condition|tojson}}' {% endif %} {% if form_data.get(col_id, {}).get(elem_id,
+			False)==True %} checked {% endif %}>
+	</div>
+	{% endfor %}
+</div>
+{% endmacro %}
+
+<!-- special cases -->
+
+{% macro default_elem(elem, elem_id, collection, col_id) %}
+<div {% if elem.data.condition %} hidden {% endif %}>
+	<label for="{{col_id}}-{{elem_id}}" class="form-label">
+		{{- elem.data.label -}}
+	</label>
+	<input id="{{col_id}}-{{elem_id}}" name="{{col_id}}-{{elem_id}}" form="{{form_id}}" type="elem.type"
+		class="form-control dynamic-form" value="{{ form_data.get(col_id, {}).get(elem_id, '') }}" {% if elem.data.min %}
+		min={{elem.data.min}} {% endif %} {% if elem.data.max %} max={{elem.data.max}} {% endif %} {% if
+		elem.data.placeholder %} placeholder="{{elem.data.placeholder}}" {% endif %} {% if elem.data.placeholder %}
+		accuracy="{{elem.data.day}}" {% endif %} {% if elem.data.condition %}
+		data-condition='{{elem.data.condition|tojson}}' {% endif %} data-qtype="Default">
+</div>
+{% endmacro %}
+
+{% macro flow_control(elem, elem_id, collection, col_id) %}
+<div class="form-conditional" id="{{col_id}}-{{elem_id}}-data" data-condition='{{elem.data.condition|tojson}}'
+	data-qtype="FlowControl" hidden>
+</div>
+{% endmacro %}
+
+<!-- macro lookup -->
+
+{% set form_elem_type = {
+'Boolean': bool_elem,
+'Number': num_elem,
+'Date': date_elem,
+'SelectOne': select_one_elem,
+
+'FlowControl': flow_control,
+'Default': default_elem,
+} %}
+
+<!-- modal wizard style form template -->
+
+<form id="{{form_id}}"></form>
+
+<div class="modal fade" id="wizardModal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+
+			<div class="modal-header">
+				<h5 class="modal-title" id="wizardTitle">Wizard</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+
+			<!-- Progress bar -->
+			<div class="progress" style="height: 4px;">
+				<div class="progress-bar" id="wizProgress" role="progressbar" style="width: 33%" aria-valuenow="1"
+					aria-valuemin="0" aria-valuemax="3">
+				</div>
+			</div>
+
+			<div class="modal-body">
+
+				{% for col_id in collections.displayOrder %}
+				{% set collection = collections[col_id] %}
+
+				<div class="wiz-step {% if loop.index0 != 0 %}d-none{% endif %}" data-step="{{loop.index0}}">
+					<h6 class="mb-3 modal-label">{{collection.get("name", "")}}</h6>
+					<div class="mb-3">
+
+						{% for elem_id in collection.displayOrder %}
+						{% set elem = collection.elements[elem_id] %}
+
+						{{ form_elem_type.get(elem.type, form_elem_type['Default'])(elem, elem_id, collection, col_id) }}
+
+						{% if elem.data.description %}
+						<div id="{{col_id}}-{{elem_id}}-description" class="form-text" {% if elem.data.condition %} hidden {% endif
+							%}>
+							{{elem.data.description}}
+						</div>
+						<br>
+
+						{% endif %}
+
+						{% endfor %}
+
+					</div>
+				</div>
+
+				{% endfor %}
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-outline-secondary wiz-back" disabled>
+						Back
+					</button>
+					<button type="button" class="btn btn-primary wiz-next">
+						Next
+					</button>
+				</div>
+
+			</div>
+		</div>
+	</div>
+</div>

@@ -12,6 +12,9 @@ from wonderwords import (
     RandomWord,
     is_profanity,
 )
+import json
+import json5
+import jsonref
 
 def args_to_dict(args: ImmutableMultiDict) -> dict[str, Any]:
     """
@@ -200,3 +203,13 @@ def project_slug_gen():
     ])
 
     return project_slug
+
+def read_config(path):
+    with open(path, "r") as file:
+        data = json.load(file)
+    return data
+
+def read_and_deref_json5(file_path):
+    with open(file_path, "r") as f:
+        raw = json5.load(f)
+    return jsonref.loads(json.dumps(raw))
