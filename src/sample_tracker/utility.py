@@ -75,6 +75,67 @@ def nest_dict(flat_dict, sep='_'):
             t.setdefault(prev, val)
     return tree
 
+# PRIMITIVE_TYPES = (int, str, float, bool, type(None))
+
+def contains_only_primitives(x, PRIMITIVE_TYPES=(int, str, float, bool, type(None))):
+    # return all(isinstance(v, PRIMITIVE_TYPES) for k,v in enumerate(x))
+    # try:
+    #     iter(lst)
+    # except:
+    #     return lst
+    if isinstance(x, list):
+        return all(isinstance(v, PRIMITIVE_TYPES) for v in x)
+    elif isinstance(x, dict):
+        return all(isinstance(v, PRIMITIVE_TYPES) for k,v in x.items())
+        
+
+def is_list_of_dicts(x):
+    return isinstance(x, list) and all(isinstance(y, dict) for y in x)
+
+def flatten_dict(d, parent_key='', sep='_'):
+    """
+    Take a nested dict and make a flat one by concatenating key names with a seperator ('_' by default)
+    >>>> flatten_dict({'a':1, b':{'c':2}})
+    {'a': 1, 'b_c': 2}
+    >>>> sample_tracker.utility.flatten_dict({"x":{"a":["b",1],"y":2,"q":[{"p":1},{"r":2}]}})
+    {'x_a_0: 'b', 'x_a_1': 1, 'x_y': 2, 'x_q_0_p': 1, 'x_q_1_r': 2}
+    """
+    # if isinstance(d, dict) and contains_only_primitives(d):
+        # return(d)
+    items = []
+    for k, v in d.items():
+        new_key = f"{parent_key}{sep}{k}" if parent_key else k
+        if contains_only_primitives(v):
+            for i,p in enumerate(v):
+                items.extend({f"{new_key}_{i}":p}.items())
+        elif isinstance(v, dict):
+            items.extend(flatten_dict(v, new_key, sep=sep).items())
+        elif is_list_of_dicts(v):
+            for i,ld in enumerate(v):
+                items.extend(flatten_dict(ld, f"{new_key}_{i}",sep=sep).items())
+        else:
+            items.append((new_key, v))
+    return dict(items)
+
+def flatten_conditionals(osf):
+    for ck,cv in osf["collections"].items():
+        if not isinstance(cv, list):
+            if "condition" in cv.keys():
+                osf["collections"][ck]["condition"] = flatten_dict(cv)
+            for ek, ev in cv["elements"].items():
+                if "condition" in ev["data"].keys():
+                    osf["collections"][ck]["elements"][ek]["condition"] = flatten_dict(ev)
+    return osf
+
+def jsonify_conditionals(osf):
+    for ck,cv in osf["collections"].items():
+        if not isinstance(cv, list):
+            if "condition" in cv.keys():
+                osf["collections"][ck]["condition"] = json.dumps(cv)
+            for ek, ev in cv["elements"].items():
+                if "condition" in ev["data"].keys():
+                    osf["collections"][ck]["elements"][ek]["condition"] = json.dumps(ev)
+    return osf
 # def recursive_update(base, update):
 #     """
 #     Recursively update dicts, addresses the limitation of the dict update
