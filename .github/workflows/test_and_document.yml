@@ -36,7 +36,7 @@ jobs:
         # For example, using `pytest`
         run: |
           APP_CONFIG_PATH=/home/runner/work/sample-tracker/conf.json
-          uv run pytest --ignore=data --ignore=dev-db-connect.py --doctest-modules
+          uv run pytest --ignore=data --ignore=dev-db-connect.py --ignore=wsgi.py --doctest-modules
         
   document:
     name: document
