@@ -25,20 +25,27 @@ mongosh \
   --eval "use $APP_MONGO__DATABASE" \
   --eval "db.createCollection('person')" \
   --eval "db.person.insertOne({
-    'username': 'test',
-    'given_name': 'test',
-    'family_name': 'testington',
-    'email': 'test@test.com',
-    'email_verified': false,
-    'disabled': false
+    username: 'test',
+    given_name: 'test',
+    family_name: 'testington',
+    email: 'test@test.com',
+    email_verified: false,
+    disabled: false,
+    date_created: ISODate('2026-10-29T09:52:12.578Z'),
+    last_authenticated: ISODate('2026-10-29T09:56:45.845Z'),
+    roles: { HTA: 0 }
   })" \
   --eval "db.person.insertOne({
-    'username': 'admin',
-    'given_name': 'admin',
-    'family_name': 'admin',
-    'email': 'admin@test.com',
-    'email_verified': false,
-    'disabled': false
+    can_approve: null,
+    date_created: ISODate('2026-10-29T10:10:41.383Z'),
+    disabled: false,
+    email: 'admin@example.com',
+    email_verified: false,
+    family_name: 'admin',
+    given_name: 'admin',
+    last_authenticated: ISODate('2026-10-29T10:10:41.000Z'),
+    username: 'admin',
+    roles: { Admin: 0 }
   })"
 
     # 'failed_logins': [],
