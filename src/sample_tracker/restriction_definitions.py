@@ -3,11 +3,9 @@ from sample_tracker.datamodel import (
     RestrictionDefinition
 )
 import json
-
-def read_config(path):
-    with open(path, "r") as file:
-        data = json.load(file)
-    return data
+from sample_tracker.utility import (
+    read_config,
+)
 
 HTA = RestrictionDefinition(
     name = Restriction.HTA, # "HTA",
