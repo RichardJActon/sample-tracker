@@ -13,105 +13,117 @@
 	{% endif %}
 </div>
 
-<form id="edit-project" method="POST">
-	<div class="row">
-		<div class="col-md-3">
-			<div class="form-group">
-				<label for="project_owner">Owner</label>
-				<input type="text"
-				       class="form-control"
-				       id="project_owner"
-				       placeholder="Enter Username"
-				       value="{{project_owner}}"
-				       form="edit-project"
-				>
-			</div>
+<form id="edit-project" method="POST"></form>
+<div class="row">
+	<div class="col-md-3">
+		<div class="form-group">
+			<label for="project_owner">Owner</label>
+			<input type="text" class="form-control" id="project_owner" placeholder="Enter Username" value="{{project_owner}}"
+				form="edit-project">
 		</div>
-		<div class="col-md-2">
-			<button id="checkowner" type="button" class="btn btn-primary mt-4">
-				Check user
+	</div>
+	<div class="col-md-2">
+		<button id="checkowner" type="button" class="btn btn-primary mt-4">
+			Check user
+		</button>
+	</div>
+	<div class="col-md-3">
+		<p id="checkedname" class="mt-4"></p>
+	</div>
+
+</div>
+<br>
+
+
+<!-- <div class="card" style="width: 18rem"> -->
+<!-- <div class="card-body"> -->
+<!-- <p class="card-text"> -->
+<!-- </p> -->
+<!-- </div> -->
+<!-- </div> -->
+
+<div class="row">
+	<!-- make conditional on new -->
+	<div class="col-md-3">
+		<p class="text-left">Restrictions</p>
+		<button id="open-restrictions-wizard-button" class="btn btn-primary mt-4" data-bs-toggle="modal"
+			data-bs-target="#wizardModal">
+			Restrictions Wizard
+		</button>
+	</div>
+	<div id="restrictions-badges" class="col-md-3">
+		<!-- <span id="restriction-badge" class="badge restriction-badge text-bg-warning"> -->
+		<!-- {{- restriction -}} -->
+		<!-- </span> -->
+	</div>
+</div>
+<br>
+
+<div class="row">
+	<div class="form-group">
+		<label for="project_title">Title</label>
+		<input type="text" class="form-control" name="project_title" id="project_title" placeholder="Short title name"
+			value="{{ project.title }}" form="edit-project">
+	</div>
+
+	<div class="form-group">
+		<label for="project_description">Description</label>
+		<textarea class="form-control" id="project_description" name="project_description" rows="5" form="edit-project">{{-
+			project.description
+			-}}</textarea>
+	</div>
+</div>
+
+<div class="row">
+	<div class="col-md-3">
+		<div class="form-group">
+			<h4><label for="new_tag">Tags</label></h4>
+			<input type="text" class="form-control" id="new_tag" form="edit-project" pattern="[A-Za-z0-9\-_]{1,128}"
+				title="Letters, numbers, & -/_ only, no longer that 128 characters">
+			<button id="addtag" type="button" class="btn btn-primary btn-sm">
+				Add New
 			</button>
 		</div>
-		<div class="col-md-4">
-			<p id="checkedname" class="mt-4"></p>
+	</div>
+	<div class="col-md-9">
+		<div class="mt-4" id="added_tags">
+			{% for tag, v in project.tags.items() -%}
+			<button type="button" class="btn btn-sm btn-secondary">
+				<span class="tag_value">{{- tag -}}</span>
+				<span class="tagclose">&nbsp;&times;</span>
+			</button>
+			{% endfor %}
 		</div>
 	</div>
-
-	<div class="row">
-		<div class="form-group">
-			<label for="project_title">Title</label>
-			<input type="text"
-			       class="form-control"
-			       id="project_title"
-			       placeholder="Short title name"
-			       value="{{ project.title }}"
-			       form="edit-project"
-			>
-		</div>
-
-		<div class="form-group">
-			<label for="project_description">Description</label>
-			<textarea class="form-control" id="project_description" rows="5" form="edit-project">{{- project.description -}}</textarea>
-		</div>
-	</div>
-
-	<div class="row">
-		<div class="col-md-3">
-			<div class="form-group">
-				<label for="project_tags"><h4>Tags</h4></label>
-				<input type="text" class="form-control" id="new_tag" form="edit-project">
-				<!-- pattern="[A-Za-z0-9\-_]{1,128}" title="Letters, numbers, & -/_ only, no longer that 128 characters" -->
-				<button id="addtag" type="button" class="btn btn-primary btn-sm">
-					Add New
-				</button>
-			</div>
-		</div>
-		<div class="col-md-9">
-			<div class="mt-4" id="added_tags">
-				{% for tag, v in project.tags.items() -%}
-				<button type="button" class="btn btn-sm btn-secondary">
-					<span class="tag_value">{{- tag -}}</span>
-					<span class="tagclose">&nbsp;&times;</span>
-				</button>
-				{% endfor %}
-			</div>
-		</div>
-	</div>
+</div>
+<br>
+<div class="row mt-5">
+	<button id="saveproject" type="button" class="btn btn-primary"
+		style="width:25%;margin-left: auto;margin-right: auto;">
+		Save Project
+	</button>
 	<br>
-	<div class="row mt-5">
-		<button id="saveproject"
-		        type="button"
-		        class="btn btn-primary"
-		        style="width:25%;margin-left: auto;margin-right: auto;"
-		>
-			Save Project
-		</button>
-		<br>
-		{% if new %}
-		<a id="cancel"
-		   style="button; width:25%;margin-left: auto;margin-right: auto;"
-		   class="btn btn-danger"
-		   href="{{url_for('index.index')}}"
-		>
-			Cancel
-		</a>
-		{% else %}
-		<a id="cancel"
-		   style="button; width:25%;margin-left: auto;margin-right: auto;"
-		   class="btn btn-danger"
-		   href="{{url_for('project.project', project_id = project.id)}}"
-		>
-			Cancel
-		</a>
-		{% endif %}
-	</div>
-	<br>
-</form>
+	{% if new %}
+	<a id="cancel" style="button; width:25%;margin-left: auto;margin-right: auto;" class="btn btn-danger"
+		href="{{url_for('index.index')}}">
+		Cancel
+	</a>
+	{% else %}
+	<a id="cancel" style="button; width:25%;margin-left: auto;margin-right: auto;" class="btn btn-danger"
+		href="{{url_for('project.project', project_id = project.id)}}">
+		Cancel
+	</a>
+	{% endif %}
+</div>
+<br>
+
 <form id="project-auth" method="POST">
 	<div class="row">
 		<div class="col-md-3">
 			<div class="form-group">
-				<label for="user-add"><h4>Edit Users</h4></label>
+				<label for="user-add">
+					<h4>Edit Users</h4>
+				</label>
 				<select id="user-add" name="user-add" class="form-select" form="project-auth">
 					<option value="" disabled selected>Select a user...</option>
 					{% for username in users.values() %}
@@ -144,9 +156,7 @@
 						<strong id="username-{{users[userid]}}">{{users[userid]}}</strong>
 					</span>
 					{% for auth in auths.keys() | sort %}
-					<span id="{{auth}}"
-					      class="badge text-bg-{{- authorizations[auth].get_colour_class() }} auth"
-					>
+					<span id="{{auth}}" class="badge text-bg-{{- authorizations[auth].get_colour_class() }} auth">
 						{{- auth -}}
 					</span>
 					{% endfor %}
@@ -158,14 +168,9 @@
 </div>
 <br>
 
-<!-- Modal -->
-<div class="modal fade"
-     id="editprojecterror"
-     tabindex="-1"
-     role="dialog"
-     aria-labelledby="errorTitle"
-     aria-hidden="true"
->
+<!-- Project Editing Error Modal -->
+<div class="modal fade" id="editprojecterror" tabindex="-1" role="dialog" aria-labelledby="errorTitle"
+	aria-hidden="true">
 	<div class="modal-dialog modal-dialog-centered" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
@@ -183,14 +188,9 @@
 	</div>
 </div>
 
-<!-- Modal -->
-<div class="modal fade"
-     id="invalidTagError"
-     tabindex="-1"
-     role="dialog"
-     aria-labelledby="errorTitle"
-     aria-hidden="true"
->
+<!-- Tag Error Modal -->
+<div class="modal fade" id="invalidTagError" tabindex="-1" role="dialog" aria-labelledby="errorTitle"
+	aria-hidden="true">
 	<div class="modal-dialog modal-dialog-centered" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
@@ -207,10 +207,63 @@
 		</div>
 	</div>
 </div>
+
+
+{% set ns = namespace() %}
+{% set form_id = "onboarding-modal-form"%}
+
+<!-- expects form_data -->
+{% include "dynamic-form-elements.html" %}
+
+<!-- modal wizard style form template -->
+{% set collections = osf.collections %}
+<form id="{{ form_id }}">
+</form>
+<div class="modal fade" id="wizardModal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="wizardTitle">Restrictions Wizard</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<!-- Progress bar -->
+			<div class="progress" style="height: 4px;">
+				<div class="progress-bar" id="wizProgress" role="progressbar" style="width: 33%" aria-valuenow="1"
+					aria-valuemin="0" aria-valuemax="3"></div>
+			</div>
+			<div class="modal-body">
+				<p>Quick questions to determine which, if any, restrictions requiring approvals apply to your project</p>
+				{% for col_id in collections.displayOrder %}
+				{% set collection = collections[col_id] %}
+				<div class="wiz-step {% if loop.index0 != 0 %}d-none{% endif %}" data-step="{{ loop.index0 }}">
+					<h6 class="mb-3 modal-label">{{ collection.get('name', '') }}</h6>
+					<div class="mb-3">
+						{% for elem_id in collection.displayOrder %}
+						{% set elem = collection.elements[elem_id] %}
+						{{ ns.form_elem_type.get(elem.type, ns.form_elem_type['Default']) (elem, elem_id, collection, col_id) }}
+						{% if elem.data.description %}
+						<div id="{{ col_id }}-{{ elem_id }}-description" class="form-text" {% if elem.data.condition %} hidden {%
+							endif %}>{{ elem.data.description }}</div>
+						<br>
+						{% endif %}
+						{% endfor %}
+					</div>
+				</div>
+				{% endfor %}
+				<div class="modal-footer">
+					<button type="button" class="btn btn-outline-secondary wiz-back" disabled>Back</button>
+					<button type="button" class="btn btn-primary wiz-next">Next</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
 {% endblock %}
 
 {% block js %}
 <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/easymde/dist/easymde.min.css') }}">
 <script src="{{ url_for('static', filename='node_modules/easymde/dist/easymde.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/wizard-modal-form.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dynamic-form.js') }}"></script>
 <script src="{{ url_for('static', filename='js/edit_project.js') }}"></script>
 {% endblock %}

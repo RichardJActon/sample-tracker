@@ -1,4 +1,16 @@
+const onboarding_modal = new bootstrap.Modal(document.getElementById("wizardModal"))
+window.onload = () => {
+    if(location.pathname.split("/").pop() == "editproject"){
+        onboarding_modal.show()
+    }
+}
+
+// modal_wizard((onboarding_modal) => {onboarding_modal.hide()})
+function hide_modal() {onboarding_modal.hide()} 
+modal_wizard(hide_modal)
+
 document.addEventListener("DOMContentLoaded", function() {
+
     document.getElementById("checkowner").addEventListener("click", checkowner);
     document.getElementById("saveproject").addEventListener("click", saveproject);
 
@@ -9,8 +21,50 @@ document.addEventListener("DOMContentLoaded", function() {
     
     document.getElementById("user-add").addEventListener("change", current_permissions);
     document.getElementById("add-user").addEventListener("click", update_user_auth);
+
+    document.querySelectorAll(".form-conditional").forEach(form_col_cond => {
+        const observer = new MutationObserver((mutationsList, observer) => {
+            for (const mutation of mutationsList) {
+                if (mutation.type === 'attributes') {
+                    set_restrictons_badges()
+                }
+            }
+        })
+        observer.observe(form_col_cond, {
+            attributes: true,
+            attributeFilter: ['data-conditional_result']
+        })
+    })
     
 })
+
+function set_restrictons_badges() {
+    let restrictions = get_restrictions_from_wizard_answers()
+    // console.log(restrictions)
+    // console.log("current restrictions: " + restrictions)
+    let current_restrictions = []
+    document.querySelectorAll(".restriction-badge").forEach(b => {
+        // console.log(b)
+        // console.log("existing restriction: " + b.dataset.restriction)
+        current_restrictions.push(b.dataset.restriction)
+        if (!restrictions.includes(b.dataset.restriction)) {
+            // console.log("removing existing badge: " + b.dataset.restriction)
+            b.remove()
+        }
+    })
+    let badges_container = document.getElementById("restrictions-badges")
+    restrictions.forEach(r => {
+        // console.log("adding restriction badge: " + r)
+        if (!current_restrictions.includes(r)){
+            let tag = document.createElement('span')
+            tag.classList.add("badge", "restriction-badge", "text-bg-warning")
+            tag.dataset.restriction = r
+            tag.textContent = r
+            tag.id = r + "-badge"
+            badges_container.appendChild(tag)
+        }
+    })
+}
 
 function update_user_auth(x, remove = false) {
     // NB require other form updates to be saved before updating user auth
@@ -85,6 +139,8 @@ const easyMDE = new EasyMDE({
     element: document.getElementById("project_description")
 })
 
+// Tags
+
 function remove_tag() {
     this.parentElement.remove();
 }
@@ -153,6 +209,16 @@ function add_tag() {
     document.getElementById("new_tag").value = "";
 }
 
+// onboarding
+
+function get_restrictions_from_wizard_answers() {
+    return Array.from(document.querySelectorAll(".form-conditional"), x => {
+        if(x.dataset.conditional_result === "true") {
+            return x.dataset.collection
+        }
+    }).filter(x => x !== undefined)
+}
+
 function saveproject() {
     // Check we've got enough information to save the project
 
@@ -215,6 +281,7 @@ function saveproject() {
             owner: project_owner,
             title: project_title,
             description: project_description,
+            project_restrictions: get_restrictions_from_wizard_answers(),
             tags: tag_list
         })
     })
@@ -283,3 +350,26 @@ function checkowner() {
         }, 2000);
     })
 }
+
+// function submit_form() {
+//   const form = document.getElementById("modal-survey-test")
+//   form.preventDefault
+//   let formData = new FormData(form)
+//   fetch("/",{
+//     method: "POST",
+//     body: formData
+//   })
+//   .then(response => {
+//     if(!response.ok) throw new Error("Request failed");
+//     return response.text();
+//   })
+//   // .then(
+    
+//   // )
+//   .catch(message => {
+//         console.log(message)
+//         console.log("Failed to upload status")
+//         return
+//     })
+// }
+

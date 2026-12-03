@@ -1,0 +1,192 @@
+<!-- utility macros -->
+
+<!-- add asterix to required elements -->
+{% macro req(req) %}
+{% if req == "true" %}
+<span class="text-danger">*</span>
+{% endif %}
+{% endmacro %}
+
+<!-- Form input type macros -->
+{% macro bool_elem(elem, elem_id, collection, col_id) %}
+<div {% if elem.data.condition and not form_data.get(col_id, {}).get(elem_id, False) %} hidden {% endif %}>
+  <div class="form-check">
+    <label for="{{ col_id }}-{{ elem_id }}" class="form-check-label">
+      {{- elem.data.label -}}
+      {{ req(elem.data.required) }}
+    </label>
+    <input id="{{ col_id }}-{{ elem_id }}" name="{{ col_id }}-{{ elem_id }}" form="{{ form_id }}" type="checkbox"
+      class="form-check-input dynamic-form" {% if form_data.get(col_id, {}).get(elem_id, False)==True %} checked {%
+      endif %} value="{{ form_data.get(col_id, {}).get(elem_id, True) }}" {% if elem.data.condition %}
+      data-condition='{{ elem.data.condition|tojson }}' {% endif %} data-qtype="Boolean">
+  </div>
+</div>
+{% endmacro %}
+
+<!-- markdown element handling? -->
+<!-- text input and textarea form elements are used to capture the 'String' type from OSF with the 'multiline' option determining which -->
+{% macro string_elem(elem, elem_id, collection, col_id) %}
+<div {% if elem.data.condition and not form_data.get(col_id, {}).get(elem_id, False) %} hidden {% endif %}>
+  {% if elem.data.get("multiline", False) == False %}
+  <label for="{{ col_id }}-{{ elem_id }}" class="form-label">
+    {{- elem.data.label -}}
+    {{ req(elem.data.required) }}
+  </label>
+  <input id="{{ col_id }}-{{ elem_id }}" name="{{ col_id }}-{{ elem_id }}" form="{{ form_id }}" type="text"
+    class="form-control dynamic-form" value="{{ form_data.get(col_id, {}).get(elem_id, '') }}" {% if
+    elem.data.placeholder %} placeholder="{{ elem.data.placeholder }}" {% endif %} {% if elem.data.condition %}
+    data-condition='{{ elem.data.condition|tojson }}' {% endif %} data-qtype="String">
+  {% elif elem.data.get("multiline", False) == True %}
+  <textarea form="{{form_id}}" class="form-control dynamic-form" id="{{col_id}}-{{elem_id}}"
+    name="{{col_id}}_{{elem_id}}" {% if elem.data.placeholder %} placeholder="{{elem.data.placeholder}}" {% endif %} {%
+    if elem.data.condition %} data-condition='{{elem.data.condition|tojson}}' {% endif %} data-qtype="String" {% if
+    elem.data.rows %} rows={{elem.data.rows}} {% endif %} {% if elem.data.cols %} cols={{elem.data.cols}} {% endif %}>
+    {{- form_data.get(col_id, {}).get(elem_id, '') -}}
+  </textarea>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro num_elem(elem, elem_id, collection, col_id) %}
+<div {% if elem.data.condition and not form_data.get(col_id, {}).get(elem_id, False) %} hidden {% endif %}>
+  <label for="{{ col_id }}-{{ elem_id }}" class="form-label">
+    {{- elem.data.label -}}
+    {{ req(elem.data.required) }}
+  </label>
+  <input id="{{ col_id }}-{{ elem_id }}" name="{{ col_id }}-{{ elem_id }}" form="{{ form_id }}" type="number"
+    class="form-control dynamic-form" value="{{ form_data.get(col_id, {}).get(elem_id, '') }}" {% if elem.data.min %}
+    min={{ elem.data.min }} {% endif %} {% if elem.data.max %} max={{ elem.data.max }} {% endif %} {% if elem.data.step
+    %} step={{ elem.data.step }} {% endif %} {% if elem.data.placeholder %} placeholder="{{ elem.data.placeholder }}" {%
+    endif %} {% if elem.data.condition %} data-condition='{{ elem.data.condition|tojson }}' {% endif %}
+    data-qtype="Number">
+</div>
+{% endmacro %}
+
+{% macro date_elem(elem, elem_id, collection, col_id) %}
+<div {% if elem.data.condition and not form_data.get(col_id, {}).get(elem_id, False) %} hidden {% endif %}>
+  <label for="{{ col_id }}-{{ elem_id }}" class="form-label">
+    {{- elem.data.label -}}
+    {{ req(elem.data.required) }}
+  </label>
+  <input id="{{ col_id }}-{{ elem_id }}" name="{{ col_id }}-{{ elem_id }}" form="{{ form_id }}" type="date"
+    class="form-control dynamic-form" value="{{ form_data.get(col_id, {}).get(elem_id, '') }}" {% if elem.data.min %}
+    min={{ elem.data.min }} {% endif %} {% if elem.data.max %} max={{ elem.data.max }} {% endif %} {% if
+    elem.data.placeholder %} placeholder="{{ elem.data.placeholder }}" {% endif %} {% if elem.data.accuracy %}
+    accuracy="{{ elem.data.accuracy }}" {% endif %} {% if elem.data.condition %}
+    data-condition='{{ elem.data.condition|tojson }}' {% endif %} data-qtype="Date">
+</div>
+{% endmacro %}
+
+<!-- selectone could be represented by radio buttons, buttons, or a dropdown menu
+this is not merely a style choice to be left up to the client whilst the
+samantics are the same issues like selecting from very long lists affect which is desireable
+I've extended the OSF with a 'type' element to suggest the interaction type to be used
+-->
+
+{% macro select_one_elem(elem, elem_id, collection, col_id) %}
+<div id="{{ col_id }}_{{ elem_id }}_label" class="text" data-qtype="SelectOne" {% if elem.data.condition and not
+  form_data.get(col_id, {}).get(elem_id, False) %} hidden {% endif %}>
+  <!-- default to the radio type -->
+  {% if elem.data.get("type", "radio") == "radio" %}
+  {{- elem.data.label -}}
+  {{ req(elem.data.required) }}
+  {% for option_id in elem.data.options.displayOrder %}
+  {% set option = elem.data.options.options[option_id] %}
+  <div class="form-check">
+    <label for="{{ col_id }}-{{ elem_id }}-{{ option_id }}" class="form-check-label">{{- option.label -}}</label>
+    <input id="{{ col_id }}-{{ elem_id }}-{{ option_id }}" name="{{ col_id }}-{{ elem_id }}" value="{{ option_id }}"
+      form="{{ form_id }}" type="radio" class="form-check-input dynamic-form" {% if elem.data.condition %}
+      data-condition='{{ elem.data.condition|tojson }}' {% endif %} {% if form_data.get(col_id, {}).get(elem_id,
+      False)==option_id %} checked {% endif %}>
+  </div>
+  {% endfor %}
+  {% elif elem.data.type == "dropdown" %}
+  <!-- dropdown case requires testing!! -->
+  <select form="{{ form_id }}" name="{{ col_id }}_{{ elem_id }}" id="{{ col_id }}-{{ elem_id }}"
+    class="form-select dynamic-form" aria-label="{{ elem.data.label }}">
+    {% for option_id in elem.data.options.displayOrder %}
+    {% set option = elem.data.options.options[option_id] %}
+    <option value="{{ option_id }}" {% if option_id in form_data.get(col_id, {}).get(elem_id, '' ) %} selected {% endif
+      %} {% if elem.data.condition %} data-condition='{{ elem.data.condition|tojson }}' {% endif %}>
+      {{ option.label }}
+    </option>
+    {% endfor %}
+  </select>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro file_elem(elem, elem_id, collection, col_id) %}
+<form id="{{col_id}}_{{elem_id}}_fileupload" enctype="multipart/form-data" method="POST">
+  <div class="row">
+    <label>
+      <!-- ... -->
+    </label>
+    <div class="col-md-6">
+      <input type="file" class="form-control" name={{col_id}}_{{elem_id}} id={{col_id}}_{{elem_id}}
+        data-filename="{{ form_data.get(col_id, {}).get(elem_id, {}).get('filename', '') }}" {% if elem.data.accept %}
+        accept={{elem.data.accept}} {% endif %} {% if elem.data.required %} required={{elem.data.required}} {% endif %}>
+    </div>
+    <div class="col-md-2">
+      <button form="{{col_id}}_{{elem_id}}_upload" name="{{col_id}}_{{elem_id}}_upload"
+        id="{{col_id}}_{{elem_id}}_upload" class="btn btn-primary">
+        Upload
+      </button>
+    </div>
+    <div class="col-md-2">
+      <a form="{{col_id}}_{{elem_id}}_delete" name="{{col_id}}_{{elem_id}}_delete" id="{{col_id}}_{{elem_id}}_delete" {%
+        if form_data.get(col_id, {}).get(elem_id, {}).get('filename', false) %} class="button btn btn-danger" {% else %}
+        class="button disabled btn btn-danger" {% endif %}>
+        Delete
+      </a>
+    </div>
+    <div class="col-md-2">
+      <a form="{{col_id}}_{{elem_id}}_download" name="{{col_id}}_{{elem_id}}_download"
+        id="{{col_id}}_{{elem_id}}_download" {% if form_data.get(col_id, {}).get(elem_id, {}).get('filename', false) %}
+        class="button btn btn-primary" {% else %} class="button disabled btn btn-primary" {% endif %}>
+        Download
+      </a>
+    </div>
+  </div>
+</form>
+{% endmacro %}
+
+<!-- special cases -->
+{% macro default_elem(elem, elem_id, collection, col_id) %}
+<div {% if elem.data.condition and not form_data.get(col_id, {}).get(elem_id, False) %} hidden {% endif %}>
+  <label for="{{ col_id }}-{{ elem_id }}" class="form-label">
+    {{- elem.data.label -}}
+    {{ req(elem.data.required) }}
+  </label>
+  <input id="{{ col_id }}-{{ elem_id }}" name="{{ col_id }}-{{ elem_id }}" form="{{ form_id }}" type="elem.type"
+    class="form-control dynamic-form" value="{{ form_data.get(col_id, {}).get(elem_id, '') }}" {% if elem.data.min %}
+    min={{ elem.data.min }} {% endif %} {% if elem.data.max %} max={{ elem.data.max }} {% endif %} {% if
+    elem.data.placeholder %} placeholder="{{ elem.data.placeholder }}" {% endif %} {% if elem.data.accuracy %}
+    accuracy="{{ elem.data.accuracy }}" {% endif %} {% if elem.data.condition %}
+    data-condition='{{ elem.data.condition|tojson }}' {% endif %} data-qtype="Default">
+</div>
+{% endmacro %}
+
+{% macro flow_control(elem, elem_id, collection, col_id) %}
+<div>
+  <br>
+  <div class="form-conditional alert alert-info" id="{{ col_id }}-{{ elem_id }}-data" data-collection="{{col_id}}"
+    data-condition='{{ elem.data.condition|tojson }}' data-qtype="FlowControl" {% if elem.data.action.type=="message" %}
+    data-message_false={{ elem.data.message_false|tojson }} data-message_true={{ elem.data.message_true|tojson }} {%
+    endif %}>{{- elem.data.message_false -}}</div>
+</div>
+{% endmacro %}
+
+<!-- macro lookup -->
+
+{% set ns.form_elem_type = {
+'Boolean': bool_elem,
+'Number': num_elem,
+'Date': date_elem,
+'SelectOne': select_one_elem,
+'String': string_elem,
+
+'File': file_elem,
+'FlowControl': flow_control,
+'Default': default_elem
+} %}

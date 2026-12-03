@@ -4,6 +4,7 @@ from sample_tracker.datamodel import (
 )
 import json
 from sample_tracker.utility import (
+    read_and_deref_json5,
     read_config,
 )
 
@@ -27,4 +28,6 @@ Radiation = RestrictionDefinition(
     description = "Samples with radiological protection considerations",
     # requirements = read_config('./config/radiation-requirements.json')
 )
+
+onboarding_questions = read_and_deref_json5("./config/onboarding-questions.json5")
 

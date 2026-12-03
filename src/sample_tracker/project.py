@@ -41,8 +41,11 @@ from sample_tracker.datamodel import (
     ApprovalStatus,
     Authorizations,
     Role,
+    Restriction,
 )
+
 from sample_tracker.restrictions import *
+from sample_tracker.restriction_definitions import onboarding_questions
 
 def construct_bp(engine):
     bp = Blueprint("project", __name__)# , url_prefix="/project")
@@ -139,8 +142,8 @@ def construct_bp(engine):
             approval_status = ApprovalStatus,
         )
 
-    @bp.route("/editproject",defaults={"project_id":None})
-    @bp.route("/editproject/<project_id>")
+    @bp.route("/editproject",defaults={"project_id":None}, methods=["GET", "POST"])
+    @bp.route("/editproject/<project_id>", methods=["GET", "POST"])
     @requires_auth
     def editproject(project_id):
         try:
@@ -182,6 +185,8 @@ def construct_bp(engine):
         return render_template(
             "pages/edit_project.html",
             new = new, project = project, person = person, users = users,
+            osf = onboarding_questions,
+            form_data = project.onboarding, # [onboarding_questions["version"]],
             authorizations = Authorizations
         )
 
@@ -217,6 +222,7 @@ def construct_bp(engine):
 
         person = get_current_person(engine, session)
         form = get_form()
+        # print(form)
 
         tags = {}
         try:
@@ -248,6 +254,15 @@ def construct_bp(engine):
                     str(person.id): {"edit":0, "view":0}
                 }
             )
+
+
+            if form.get("project_restrictions", False):
+                restrictions = [Restriction(x) for x in form.get("project_restrictions").split(",")]
+                project.restrictions = restrictions
+                project.restriction_details = dict(zip(
+                    restrictions,
+                    [{"status": ApprovalStatus.notsubmitted} for x in range(len(restrictions))]
+                ))
                 
             engine.save(project)
             return str(project.id)

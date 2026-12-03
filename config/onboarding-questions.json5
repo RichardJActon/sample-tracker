@@ -1,0 +1,173 @@
+{
+    // spec based on: https://youropinion.is/en/docs/survey-format
+    version: "2026-11-23_0", // version info is out of spec
+    collections: {
+        HTA: {
+            version: "2026-11-23_0",
+            name: "HTA",
+            elements: {
+                human_derived: {
+                    type: "Boolean",
+                    data: {
+                        label: "Are the samples you wish to analyse derived from Human?"
+                    }
+                },
+                tissue_tumour_cells_both: {
+                    type: "SelectOne",
+                    data: {
+                        label: "Are your samples tissues/tumours, cells or both?",
+                        // type: "radio" // out of spec
+                        // "radio" or "dropdown" - default to radio
+                        // there is no way to specify this - arguablly this is
+                        // a visuall choice not a semantic one but for longer
+                        // lists it may be important to specify
+                        options: {
+                            options: {
+                                tissue_tumour: {label: "Tissue/Tumour"},
+                                cells: {label: "Cells"},
+                                both: {label: "Both"},
+                            },
+                            displayOrder: ["tissue_tumour", "cells", "both"]
+                        },
+                        condition: {
+                            // Conditions in elements are out of spec
+                            // there does not seem to be a good readson not
+                            // to make elements conditional in the same way
+                            // whole collections can be though.
+                            type: "condition",
+                            fact: "HTA/human_derived",
+                            operator: "true",
+                            // compare: {value: true} // not required for 'exists' or 'true' operators
+                        }
+                    }
+                },
+                primary_passaged: {
+                    type: "Boolean",
+                    data: {
+                        label: "If primary cells have they been passaged outside the body?",
+                        condition: {
+                            type: "condition",
+                            fact: "HTA/tissue_tumour_cells_both",
+                            operator: "eq",
+                            compare: {value: "cells"},
+                        }
+                    }
+                },
+                DNA_RNA: {
+                    type: "Boolean",
+                    data: {
+                        label: "Will you analyse the DNA/RNA?",
+                        condition: {
+                            type: "condition",
+                            fact: "HTA/primary_passaged",
+                            operator: "true",
+                        }
+                    }
+                },
+                HTA_review: {
+                    type: "FlowControl",
+                    data: {
+                        // description: "Your work requires a Human Research Review.\
+                        // Based on your responses your samples include Human Tissue Act relevant materials,\
+                        // Please complete the HTA form added to the restrictions section of your project.",
+                        // out of spec
+                        // description can be displayed if the condition
+                        // evaluates true before finishing the page or form
+                        message_true: "Your work requires a Human Research Review.\
+                        Based on your responses your samples DO include Human Tissue Act relevant materials,\
+                        Please complete the HTA form added to the restrictions section of your project.",
+                        message_false: "Based on your responses your samples DO NOT include Human Tissue Act relevant materials,\
+                        Please Move to the next section",
+                        condition: {
+                            type: "any",
+                            items: [
+                                {
+                                    type: "all",
+                                    items: [
+                                        {
+                                            type: "condition",
+                                            fact: "HTA/human_derived",
+                                            operator: "true"
+                                        },
+                                        {
+                                            type: "condition",
+                                            fact: "HTA/tissue_tumour_cells_both",
+                                            operator: "in",
+                                            compare: {value: ["tissue_tumour", "both"]}
+                                        }
+                                    ]
+                                },
+                                {
+                                    type: "all",
+                                    items: [
+                                        {
+                                            type: "condition",
+                                            fact: "HTA/human_derived",
+                                            operator: "true"
+                                        },
+                                        {
+                                            type: "condition",
+                                            fact: "HTA/tissue_tumour_cells_both",
+                                            operator: "eq",
+                                            compare: {value: "cells"}
+                                        },
+                                        {
+                                            type: "any",
+                                            items: [
+                                                {
+                                                    type: "condition",
+                                                    fact: "HTA/primary_passaged",
+                                                    operator: "true",
+                                                    not: true
+                                                },
+                                                {
+                                                    type: "condition",
+                                                    fact: "HTA/DNA_RNA",
+                                                    operator: "true"
+                                                }
+                                                
+                                            ]
+                                        }
+                                    ]
+                                }
+                                
+                            ]
+                        },
+                        // out of spec action? - message 
+                        action: {
+                            // type: "page-finish"
+                            type: "message"
+                        }
+                    }
+                }
+            },
+            displayOrder: ["human_derived", "tissue_tumour_cells_both", "primary_passaged", "DNA_RNA", "HTA_review"]
+        },
+        BSL2: {
+            name: "BSL-2",
+            elements: {
+                is_bsl2: {
+                    type: "Boolean",
+                    data: {
+                        label: "Is your Sample BSL-2?",
+                    }
+                } 
+            },
+          displayOrder: ["is_bsl2"]
+        },
+        Radiation: {
+            name: "Radiation",
+            elements: {
+                radiation: {
+                    name: "Radiation",
+                    type: "Boolean",
+                    data: {
+                        label: "Does your work involve radioactivity?",
+                    }
+                }
+            },
+            displayOrder: ["radiation"]
+        },
+        displayOrder: ["HTA" , "BSL2", "Radiation"]
+    }
+}

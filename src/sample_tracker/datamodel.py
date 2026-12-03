@@ -155,6 +155,7 @@ class Project(AppVersionInfo, Model):
     # authorisatons: dict[str, set[ObjectId]] # permission name and a set of those who have it.
     authorizations: dict[str, dict[str, int]] # permission name and a set of those who have it.
     # authorizations: dict[ObjectId, dict[Authorizations, int]] # permission name and a set of those who have it.
+    onboarding: dict = {}
     def get_tags(self):
         return {k for k in self.tags.keys()}
 

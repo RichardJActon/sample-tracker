@@ -28,6 +28,9 @@ from flask import (
     url_for,
     render_template,
 )
+
+from sample_tracker.restriction_definitions import *
+
 def construct_bp(engine):
     bp = Blueprint("restrictions", __name__)
 
