@@ -28,9 +28,15 @@ from pathlib import Path
 from opinionated_mixins.contrib.odmantic.activity import ODManticMixinMetaclass
 
 # load config to get app version information
-config_path = Path(__file__).parent / os.environ.get("APP_CONFIG_PATH", "../../config/config.yaml")
-with open(config_path.resolve(), "r") as f:
-    config = yaml.load(f, Loader=yaml.Loader)
+try:
+    config_path = Path(__file__).parent.parent.parent / os.environ.get("APP_CONFIG_PATH", "./config/config.yaml")
+    with open(config_path.resolve(), "r") as f:
+        config = yaml.load(f, Loader=yaml.Loader)
+except Exception as e:
+    # ensure module can still load in the event of an issue with loading the config
+    config = {"APP_VERSION_INFO": {"TAG": "unknown","HASH": "unkown"}}
+    raise Warning("unable to load config!" + str(e))
+
 
 class EnumExtra:
     """
