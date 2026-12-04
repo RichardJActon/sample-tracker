@@ -104,7 +104,7 @@ function current_permissions() {
         const add_user_btn = document.getElementById("add-user")
         add_user_btn.textContent = " Update User "
         let remove_btn = document.createElement("button")
-        remove_btn.className = "btn btn-danger btn-sm"
+        remove_btn.classList.add("btn", "btn-danger") // , "btn-sm")
         remove_btn.id = "remove-user"
         remove_btn.textContent = " Remove User "
         if (document.getElementById("remove-user") === null) {
