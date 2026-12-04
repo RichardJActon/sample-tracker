@@ -107,7 +107,9 @@ function current_permissions() {
         remove_btn.className = "btn btn-danger btn-sm"
         remove_btn.id = "remove-user"
         remove_btn.textContent = " Remove User "
-        add_user_btn.after(remove_btn)
+        if (document.getElementById("remove-user") === null) {
+            add_user_btn.after(remove_btn)
+        }
         document.getElementById("remove-user").addEventListener("click", remove_user)
         
         let edit = document.getElementById("set-edit")
