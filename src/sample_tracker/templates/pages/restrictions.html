@@ -90,19 +90,19 @@
 </form>
 <div class="row">
 	<div class="accordion" id="form-container">
-		{% for section_id in requirements.displayOrder %}
-		{% set section = requirements.collections[section_id] %}
+		{% for col_id in requirements.displayOrder %}
+		{% set collection = requirements.collections[col_id] %}
 		<div class="accordion-item">
 			<h2 class="accordion-header">
-				<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#{{section_id}}"
-					aria-expanded="true" aria-controls="panelsStayOpen-{{section_id}}">
-					{{section.name}}
+				<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#{{col_id}}"
+					aria-expanded="true" aria-controls="panelsStayOpen-{{col_id}}">
+					{{collection.name}}
 				</button>
 			</h2>
-			<div id="{{section_id}}" class="accordion-collapse collapse show">
+			<div id="{{col_id}}" class="accordion-collapse collapse show">
 				<div class="accordion-body">
-					{% for element_id in section.displayOrder %}
-					{% set element = section.elements[element_id] %}
+					{% for elem_id in collection.displayOrder %}
+					{% set elem = collection.elems[elem_id] %}
 
 					{%
 					set type2divclass = {
@@ -134,94 +134,91 @@
 					}
 					%}
 
-					<div class="mb-3 {{type2divclass.get(element.type)}}">
-						<label for="{{section_id}}-{{element_id}}" class="{{type2labelclass.get(element.type)}}">
-							{{element.data.label}}
-							{% if element.data.required %}
-							{% if element.data.required == "true" %}
+					<div class="mb-3 {{type2divclass.get(elem.type)}}">
+						<label for="{{col_id}}-{{elem_id}}" class="{{type2labelclass.get(elem.type)}}">
+							{{elem.data.label}}
+							{% if elem.data.required %}
+							{% if elem.data.required == "true" %}
 							<span class="text-danger">*</span>
 							{% endif%}
 							{% endif%}
 						</label>
-						{% if element.type == "radio" %}
-						{% for option_id in element.data.options.displayOrder %}
-						{% set option = element.data.options.options[option_id] %}
+						{% if elem.type == "radio" %}
+						{% for option_id in elem.data.options.displayOrder %}
+						{% set option = elem.data.options.options[option_id] %}
 						<div class="form-check">
-							<input form="main-form" class="{{type2inputclass.get(element.type)}}" type="{{element.type}}"
-								name="{{section_id}}_{{element_id}}" value="{{option_id}}"
-								id="{{section_id}}-{{element_id}}-{{option_id}}" {% if form_data.get(section_id, {}).get(element_id, ''
-								)==option_id %} checked {% endif %}>
-							<label class="{{type2labelclass.get(element.type)}}" for="{{section_id}}-{{element_id}}-{{option_id}}">
+							<input form="main-form" class="{{type2inputclass.get(elem.type)}}" type="{{elem.type}}"
+								name="{{col_id}}_{{elem_id}}" value="{{option_id}}" id="{{col_id}}-{{elem_id}}-{{option_id}}" {% if
+								form_data.get(col_id, {}).get(elem_id, '' )==option_id %} checked {% endif %}>
+							<label class="{{type2labelclass.get(elem.type)}}" for="{{col_id}}-{{elem_id}}-{{option_id}}">
 								{{option.label}}
 							</label>
 						</div>
 						{% endfor %}
-						{% elif element.type == "checkbox" %}
-						{% for option_id in element.data.options.displayOrder %}
-						{% set option = element.data.options.options[option_id] %}
+						{% elif elem.type == "checkbox" %}
+						{% for option_id in elem.data.options.displayOrder %}
+						{% set option = elem.data.options.options[option_id] %}
 						<div class="form-check">
-							<input form="main-form" class="{{type2inputclass.get(element.type)}}" type="{{element.type}}"
-								name="{{section_id}}_{{element_id}}[]" value="{{option_id}}"
-								id="{{section_id}}-{{element_id}}-{{option_id}}" {% if option_id in form_data.get(section_id,
-								{}).get(element_id, '' ) %} checked {% endif %}>
-							<label class="{{type2labelclass.get(element.type)}}" for="{{section_id}}-{{element_id}}-{{option_id}}">
+							<input form="main-form" class="{{type2inputclass.get(elem.type)}}" type="{{elem.type}}"
+								name="{{col_id}}_{{elem_id}}[]" value="{{option_id}}" id="{{col_id}}-{{elem_id}}-{{option_id}}" {% if
+								option_id in form_data.get(col_id, {}).get(elem_id, '' ) %} checked {% endif %}>
+							<label class="{{type2labelclass.get(elem.type)}}" for="{{col_id}}-{{elem_id}}-{{option_id}}">
 								{{option.label}}
 							</label>
 						</div>
 						{% endfor %}
-						{% elif element.type == "select" %}
-						<select form="main-form" {% if element.data.multiple %} multiple name="{{section_id}}_{{element_id}}[]" {%
-							else %} name="{{section_id}}_{{element_id}}" {% endif %} id="{{section_id}}-{{element_id}}"
-							class="{{type2inputclass.get(element.type)}}" aria-label="{{element.data.label}}">
-							{% for option_id in element.data.options.displayOrder %}
-							{% set option = element.data.options.options[option_id] %}
-							{% if option_id in form_data.get(section_id, {}).get(element_id, '') %}
+						{% elif elem.type == "select" %}
+						<select form="main-form" {% if elem.data.multiple %} multiple name="{{col_id}}_{{elem_id}}[]" {% else %}
+							name="{{col_id}}_{{elem_id}}" {% endif %} id="{{col_id}}-{{elem_id}}"
+							class="{{type2inputclass.get(elem.type)}}" aria-label="{{elem.data.label}}">
+							{% for option_id in elem.data.options.displayOrder %}
+							{% set option = elem.data.options.options[option_id] %}
+							{% if option_id in form_data.get(col_id, {}).get(elem_id, '') %}
 							<option value="{{option_id}}" selected>{{option.label}}</option>
 							{% else %}
 							<option value="{{option_id}}">{{option.label}}</option>
 							{% endif %}
 							{% endfor %}
 						</select>
-						{% elif element.type == "textarea" %}
-						<textarea form="main-form" class="{{type2inputclass.get(element.type)}}" id="{{section_id}}-{{element_id}}"
-							name="{{section_id}}_{{element_id}}" {% if element.data.rows %} rows={{element.data.rows}} {% endif %} {%
-							if element.data.cols %} cols={{element.data.cols}} {% endif %}>
-							{{- form_data.get(section_id, {}).get(element_id, '') -}}
+						{% elif elem.type == "textarea" %}
+						<textarea form="main-form" class="{{type2inputclass.get(elem.type)}}" id="{{col_id}}-{{elem_id}}"
+							name="{{col_id}}_{{elem_id}}" {% if elem.data.rows %} rows={{elem.data.rows}} {% endif %} {% if
+							elem.data.cols %} cols={{elem.data.cols}} {% endif %}>
+							{{- form_data.get(col_id, {}).get(elem_id, '') -}}
 						</textarea>
-						{% elif element.type == "file" %}
-						<form id="{{section_id}}_{{element_id}}_fileupload" enctype="multipart/form-data" method="POST">
+						{% elif elem.type == "file" %}
+						<form id="{{col_id}}_{{elem_id}}_fileupload" enctype="multipart/form-data" method="POST">
 							<div class="row">
 								<label>
 									<!-- ... -->
 								</label>
 								<div class="col-md-6">
-									<input type="file" class="{{type2inputclass.get(element.type)}}" name={{section_id}}_{{element_id}}
-										id={{section_id}}_{{element_id}}
-										data-filename="{{ form_data.get(section_id, {}).get(element_id, {}).get('filename', '') }}" {% if
-										element.data.accept %} accept={{element.data.accept}} {% endif %} {% if element.data.required %}
-										required={{element.data.required}} {% endif %} {% if
+									<input type="file" class="{{type2inputclass.get(elem.type)}}" name={{col_id}}_{{elem_id}}
+										id={{col_id}}_{{elem_id}}
+										data-filename="{{ form_data.get(col_id, {}).get(elem_id, {}).get('filename', '') }}" {% if
+										elem.data.accept %} accept={{elem.data.accept}} {% endif %} {% if elem.data.required %}
+										required={{elem.data.required}} {% endif %} {% if
 										project.restriction_details[restriction].status=="Pending" %} disabled {% endif %}>
 								</div>
 								<div class="col-md-2">
-									<button form="{{section_id}}_{{element_id}}_upload" name="{{section_id}}_{{element_id}}_upload"
-										id="{{section_id}}_{{element_id}}_upload" class="btn btn-primary" {% if
+									<button form="{{col_id}}_{{elem_id}}_upload" name="{{col_id}}_{{elem_id}}_upload"
+										id="{{col_id}}_{{elem_id}}_upload" class="btn btn-primary" {% if
 										project.restriction_details[restriction].status=="Pending" %} disabled {% endif %}>
 										Upload
 									</button>
 								</div>
 								<div class="col-md-2">
-									<a form="{{section_id}}_{{element_id}}_delete" name="{{section_id}}_{{element_id}}_delete"
-										id="{{section_id}}_{{element_id}}_delete" {% if form_data.get(section_id, {}).get(element_id,
-										{}).get('filename', false) %} class="button btn btn-danger" {% else %}
-										class="button disabled btn btn-danger" {% endif %} {% if
-										project.restriction_details[restriction].status=="Pending" %} class="button disabled btn btn-danger"
-										{% endif %}>
+									<a form="{{col_id}}_{{elem_id}}_delete" name="{{col_id}}_{{elem_id}}_delete"
+										id="{{col_id}}_{{elem_id}}_delete" {% if form_data.get(col_id, {}).get(elem_id, {}).get('filename',
+										false) %} class="button btn btn-danger" {% else %} class="button disabled btn btn-danger" {% endif
+										%} {% if project.restriction_details[restriction].status=="Pending" %}
+										class="button disabled btn btn-danger" {% endif %}>
 										Delete
 									</a>
 								</div>
 								<div class="col-md-2">
-									<a form="{{section_id}}_{{element_id}}_download" name="{{section_id}}_{{element_id}}_download"
-										id="{{section_id}}_{{element_id}}_download" {% if form_data.get(section_id, {}).get(element_id,
+									<a form="{{col_id}}_{{elem_id}}_download" name="{{col_id}}_{{elem_id}}_download"
+										id="{{col_id}}_{{elem_id}}_download" {% if form_data.get(col_id, {}).get(elem_id,
 										{}).get('filename', false) %} class="button btn btn-primary" {% else %}
 										class="button disabled btn btn-primary" {% endif %}>
 										Download
@@ -231,17 +228,16 @@
 						</form>
 						{% else %}
 						<!-- setting values for checkboxs -->
-						<input form="main-form" type="{{element.type}}" class="{{type2inputclass.get(element.type)}}"
-							id="{{section_id}}-{{element_id}}" name="{{section_id}}_{{element_id}}"
-							value="{{form_data.get(section_id, {}).get(element_id, '')}}" {% if element.type=="number" %} {% if
-							element.data.min %} min={{element.data.min}} {% endif %} {% if element.data.max %}
-							max={{element.data.max}} {% endif %} {% endif %} {% if element.data.placeholder %}
-							placeholder="{{element.data.placeholder}}" {% endif %} aria-describedby="{{element_id}}" {% if
-							element.data.required %} required={{element.data.required}} {% endif %}>
+						<input form="main-form" type="{{elem.type}}" class="{{type2inputclass.get(elem.type)}}"
+							id="{{col_id}}-{{elem_id}}" name="{{col_id}}_{{elem_id}}"
+							value="{{form_data.get(col_id, {}).get(elem_id, '')}}" {% if elem.type=="number" %} {% if elem.data.min %}
+							min={{elem.data.min}} {% endif %} {% if elem.data.max %} max={{elem.data.max}} {% endif %} {% endif %} {%
+							if elem.data.placeholder %} placeholder="{{elem.data.placeholder}}" {% endif %}
+							aria-describedby="{{elem_id}}" {% if elem.data.required %} required={{elem.data.required}} {% endif %}>
 						{% endif %}
-						{% if element.data.description %}
-						<div id="{{section_id}}_{{element_id}}_description" class="form-text">
-							{{element.data.description}}
+						{% if elem.data.description %}
+						<div id="{{col_id}}_{{elem_id}}_description" class="form-text">
+							{{elem.data.description}}
 						</div>
 						{% endif %}
 					</div>

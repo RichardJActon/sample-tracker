@@ -1,4 +1,5 @@
 {
+    // NB do not use _ in keys!
     // spec based on: https://youropinion.is/en/docs/survey-format
     version: "2026-11-23_0", // version info is out of spec
     collections: {
@@ -6,13 +7,13 @@
             version: "2026-11-23_0",
             name: "HTA",
             elements: {
-                human_derived: {
+                "human-derived": {
                     type: "Boolean",
                     data: {
                         label: "Are the samples you wish to analyse derived from Human?"
                     }
                 },
-                tissue_tumour_cells_both: {
+                "tissue-tumour-cells-both": {
                     type: "SelectOne",
                     data: {
                         label: "Are your samples tissues/tumours, cells or both?",
@@ -23,11 +24,11 @@
                         // lists it may be important to specify
                         options: {
                             options: {
-                                tissue_tumour: {label: "Tissue/Tumour"},
+                                "tissue-tumour": {label: "Tissue/Tumour"},
                                 cells: {label: "Cells"},
                                 both: {label: "Both"},
                             },
-                            displayOrder: ["tissue_tumour", "cells", "both"]
+                            displayOrder: ["tissue-tumour", "cells", "both"]
                         },
                         condition: {
                             // Conditions in elements are out of spec
@@ -35,36 +36,36 @@
                             // to make elements conditional in the same way
                             // whole collections can be though.
                             type: "condition",
-                            fact: "HTA/human_derived",
+                            fact: "HTA/human-derived",
                             operator: "true",
-                            // compare: {value: true} // not required for 'exists' or 'true' operators
+                            // compare: {value1asd: true} // not required for 'exists' or 'true' operators
                         }
                     }
                 },
-                primary_passaged: {
+                "primary-passaged": {
                     type: "Boolean",
                     data: {
                         label: "If primary cells have they been passaged outside the body?",
                         condition: {
                             type: "condition",
-                            fact: "HTA/tissue_tumour_cells_both",
+                            fact: "HTA/tissue-tumour-cells-both",
                             operator: "eq",
                             compare: {value: "cells"},
                         }
                     }
                 },
-                DNA_RNA: {
+                "DNA-RNA": {
                     type: "Boolean",
                     data: {
                         label: "Will you analyse the DNA/RNA?",
                         condition: {
                             type: "condition",
-                            fact: "HTA/primary_passaged",
+                            fact: "HTA/primary-passaged",
                             operator: "true",
                         }
                     }
                 },
-                HTA_review: {
+                "HTA-review": {
                     type: "FlowControl",
                     data: {
                         // description: "Your work requires a Human Research Review.\
@@ -73,10 +74,10 @@
                         // out of spec
                         // description can be displayed if the condition
                         // evaluates true before finishing the page or form
-                        message_true: "Your work requires a Human Research Review.\
+                        messagetrue: "Your work requires a Human Research Review.\
                         Based on your responses your samples DO include Human Tissue Act relevant materials,\
                         Please complete the HTA form added to the restrictions section of your project.",
-                        message_false: "Based on your responses your samples DO NOT include Human Tissue Act relevant materials,\
+                        messagefalse: "Based on your responses your samples DO NOT include Human Tissue Act relevant materials,\
                         Please Move to the next section",
                         condition: {
                             type: "any",
@@ -86,14 +87,14 @@
                                     items: [
                                         {
                                             type: "condition",
-                                            fact: "HTA/human_derived",
+                                            fact: "HTA/human-derived",
                                             operator: "true"
                                         },
                                         {
                                             type: "condition",
-                                            fact: "HTA/tissue_tumour_cells_both",
+                                            fact: "HTA/tissue-tumour-cells-both",
                                             operator: "in",
-                                            compare: {value: ["tissue_tumour", "both"]}
+                                            compare: {value: ["tissue-tumour", "both"]}
                                         }
                                     ]
                                 },
@@ -102,12 +103,12 @@
                                     items: [
                                         {
                                             type: "condition",
-                                            fact: "HTA/human_derived",
+                                            fact: "HTA/human-derived",
                                             operator: "true"
                                         },
                                         {
                                             type: "condition",
-                                            fact: "HTA/tissue_tumour_cells_both",
+                                            fact: "HTA/tissue-tumour-cells-both",
                                             operator: "eq",
                                             compare: {value: "cells"}
                                         },
@@ -116,13 +117,13 @@
                                             items: [
                                                 {
                                                     type: "condition",
-                                                    fact: "HTA/primary_passaged",
+                                                    fact: "HTA/primary-passaged",
                                                     operator: "true",
                                                     not: true
                                                 },
                                                 {
                                                     type: "condition",
-                                                    fact: "HTA/DNA_RNA",
+                                                    fact: "HTA/DNA-RNA",
                                                     operator: "true"
                                                 }
                                                 
@@ -141,19 +142,19 @@
                     }
                 }
             },
-            displayOrder: ["human_derived", "tissue_tumour_cells_both", "primary_passaged", "DNA_RNA", "HTA_review"]
+            displayOrder: ["human-derived", "tissue-tumour-cells-both", "primary-passaged", "DNA-RNA", "HTA-review"]
         },
         BSL2: {
             name: "BSL-2",
             elements: {
-                is_bsl2: {
+                "is-bsl2": {
                     type: "Boolean",
                     data: {
                         label: "Is your Sample BSL-2?",
                     }
                 } 
             },
-          displayOrder: ["is_bsl2"]
+          displayOrder: ["is-bsl2"]
         },
         Radiation: {
             name: "Radiation",

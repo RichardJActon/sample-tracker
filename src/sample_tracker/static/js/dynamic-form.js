@@ -18,11 +18,13 @@ document.addEventListener("DOMContentLoaded", function() {
         form_col_cond.dataset.conditional_result = collection_status
         if(collection_status) {
           // handling not 'message' values !!
-          form_col_cond.textContent = form_col_cond.dataset.message_true ?? undefined
+          // console.log(form_col_cond.dataset.messagetrue)
+          form_col_cond.textContent = form_col_cond.dataset.messagetrue ?? undefined
           form_col_cond.classList.replace("alert-info", "alert-warning")
           form_col_cond.hidden = false
         } else {
-          form_col_cond.textContent = form_col_cond.dataset.message_false ?? undefined
+          // console.log(form_col_cond.dataset.messagefalse)
+          form_col_cond.textContent = form_col_cond.dataset.messagefalse ?? undefined
           form_col_cond.classList.replace("alert-warning", "alert-info")
           // form_col_cond.hidden = false
         }
@@ -37,7 +39,7 @@ document.addEventListener("DOMContentLoaded", function() {
       let conditional = JSON.parse(dyn_elem.dataset.condition)
       // hide elements based on changes in state of the elements that they reference
       // console.log(conditional.fact)
-      let ref_elems = document.querySelectorAll("[name='" + conditional.fact.replaceAll("/", "-") + "']")
+      let ref_elems = document.querySelectorAll("[name='" + conditional.fact.replaceAll("/", "_") + "']")
       // console.log(dyn_elem.name + " looks at: " + Array.from(ref_elems,x => x.id))
       ref_elems.forEach(ref_elem => ref_elem.addEventListener("change", (event) => {
         dynamic_hide(dyn_elem, event)
@@ -81,7 +83,7 @@ function parse_form_conditionals(conditional) {
   if (conditional.type == "condition") {
     // const fact = document.getElementById(conditional.fact.replaceAll("/", "-"))
     // console.log(conditional.fact)
-    let fact = document.querySelectorAll("[name='" + conditional.fact.replaceAll("/", "-") + "']")
+    let fact = document.querySelectorAll("[name='" + conditional.fact.replaceAll("/", "_") + "']")
     if(fact.length === 1) {
       // console.log("scalar fact")
       if(fact[0].dataset.qtype == "Boolean"){
@@ -123,7 +125,7 @@ function parse_form_conditionals(conditional) {
 
 function fact_elems_to_watch(conditional, elems = new Set()) {
   if (conditional.type === "condition") {
-    document.querySelectorAll(`[name='${conditional.fact.replaceAll("/", "-")}']`)
+    document.querySelectorAll(`[name='${conditional.fact.replaceAll("/", "_")}']`)
       .forEach(el => elems.add(el));
   } else {
     conditional.items.forEach(item => fact_elems_to_watch(item, elems));
