@@ -1,22 +1,13 @@
 {% extends "base.html" %}
 
 {% block buttons %}
-<a
-	href="{{ url_for('index.index')}}"
-	class="btn btn-primary" role="button"
->
+<a href="{{ url_for('index.index')}}" class="btn btn-primary" role="button">
 	Home
 </a>
-<a
-	href="{{ url_for('pages.account')}}"
-	class="btn btn-primary" role="button"
->
+<a href="{{ url_for('pages.account')}}" class="btn btn-primary" role="button">
 	Account
 </a>
-<a
-	href="{{ url_for('login.logout') }}"
-	class="btn btn-danger" role="button"
->
+<a href="{{ url_for('login.logout') }}" class="btn btn-danger" role="button">
 	Log Out
 </a>
 {% endblock %}
@@ -29,8 +20,7 @@
 <div class="row">
 	<p class="text-center">
 		<span
-			class="badge text-bg-{{ ApprovalStatus(project.restriction_details[restriction].status).get_colour_class() }}"
-		>
+			class="badge text-bg-{{ ApprovalStatus(project.restriction_details[restriction].status).get_colour_class() }}">
 			{{ project.restriction_details[restriction].status }}
 		</span>
 		| {{ project.owner }}
@@ -49,61 +39,47 @@
 		</div>
 		<div class="card-body">
 			<p class="text-center">
-			{% if (person.is_admin() or restriction in person.get_roles()) %}
-				<form
-					id="approval-status-form"
-					method="POST"
-				>
-					<label for="target-status" form="approval-status-form">
+				{% if (person.is_admin() or restriction in person.get_roles()) %}
+			<form id="approval-status-form" method="POST">
+				<label for="target-status" form="approval-status-form">
 					Set status
-					</label>
-					<select
-						class="form-select"
-						form="approval-status-form"
-						name="target-status" id="target-status"
-					>
-						{% if project.restriction_details.get(restriction, {}).get('status', '') %}
-						<option
-							value="{{project.restriction_details.get(restriction, {}).get('status', '')}}"
-							selected
-						>
-							{{project.restriction_details.get(restriction, {}).get('status', '')}}
-						</option>
-						{% endif %}
-						{% if person.is_admin() %}
-							{% for status in ApprovalStatus.values() %}
-							<option value="{{status}}">{{status}}</option>
-							{% endfor %}
-						{% else %}
-							{% for status in ApprovalStatus.approver_targets_values() %}
-							<option value="{{status}}">{{status}}</option>
-							{% endfor %}
-						{% endif %}
-					</select>
-					<br>
-					<label for="approval-feedback" form="approval-status-form">
-					Comments - Specify required revisions, or provide reason for denial
-					</label>
-					<textarea
-						class="form-control"
-						id="approval-feedback" name="approval-feedback"
-					>{% if project.restriction_details.get(restriction, {}).get('approval_feedback', '') %}{{-  project.restriction_details.get(restriction, {}).get('approval_feedback', '') -}}{% endif %}</textarea>
-					<br>
-					<button
-						class="btn btn-primary"
-						form="approval-status-form" id="set-status"
-					>
-					Set Status
-					</button>
-				</form>
-				{% else %}
-					<h4>Requested Revisions</h4>
-					<p>
-					{% if project.restriction_details.get(restriction, {}).get('approval_feedback', '') %}
-					{{-  project.restriction_details.get(restriction, {}).get('approval_feedback', '') -}}
+				</label>
+				<select class="form-select" form="approval-status-form" name="target-status" id="target-status">
+					{% if project.restriction_details.get(restriction, {}).get('status', '') %}
+					<option value="{{project.restriction_details.get(restriction, {}).get('status', '')}}" selected>
+						{{project.restriction_details.get(restriction, {}).get('status', '')}}
+					</option>
 					{% endif %}
-					</p>
+					{% if person.is_admin() %}
+					{% for status in ApprovalStatus.values() %}
+					<option value="{{status}}">{{status}}</option>
+					{% endfor %}
+					{% else %}
+					{% for status in ApprovalStatus.approver_targets_values() %}
+					<option value="{{status}}">{{status}}</option>
+					{% endfor %}
+					{% endif %}
+				</select>
+				<br>
+				<label for="approval-feedback" form="approval-status-form">
+					Comments - Specify required revisions, or provide reason for denial
+				</label>
+				<textarea class="form-control" id="approval-feedback" name="approval-feedback">{% if
+					project.restriction_details.get(restriction, {}).get('approval_feedback', '') %}{{-
+					project.restriction_details.get(restriction, {}).get('approval_feedback', '') -}}{% endif %}</textarea>
+				<br>
+				<button class="btn btn-primary" form="approval-status-form" id="set-status">
+					Set Status
+				</button>
+			</form>
+			{% else %}
+			<h4>Requested Revisions</h4>
+			<p>
+				{% if project.restriction_details.get(restriction, {}).get('approval_feedback', '') %}
+				{{- project.restriction_details.get(restriction, {}).get('approval_feedback', '') -}}
 				{% endif %}
+			</p>
+			{% endif %}
 			</p>
 		</div>
 	</div>
@@ -118,257 +94,158 @@
 		{% set section = requirements.collections[section_id] %}
 		<div class="accordion-item">
 			<h2 class="accordion-header">
-				<button
-					class="accordion-button"
-					type="button"
-					data-bs-toggle="collapse"
-					data-bs-target="#{{section_id}}"
-					aria-expanded="true"
-					aria-controls="panelsStayOpen-{{section_id}}"
-				>
+				<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#{{section_id}}"
+					aria-expanded="true" aria-controls="panelsStayOpen-{{section_id}}">
 					{{section.name}}
 				</button>
 			</h2>
 			<div id="{{section_id}}" class="accordion-collapse collapse show">
 				<div class="accordion-body">
-						{% for element_id in section.displayOrder %}
-						{% set element = section.elements[element_id] %}
-						
-						{%
-							set type2divclass = {
-								"checkbox": "form-check",
-								"text": "",
-								"textarea": "",
-								"file": "",
-								"number": "form-outline"
-							}
-						%}
-						{%
-							set type2labelclass = {
-								"checkbox": "form-check-label",
-								"text": "form-label",
-								"textarea": "form-label",
-								"file": "form-label",
-								"number": "form-label"
-							}
-						%}
-						{%
-							set type2inputclass = {
-								"checkbox": "form-check-input",
-								"text": "form-control",
-								"textarea": "form-control",
-								"file": "form-control",
-								"radio": "form-check-input",
-								"number": "form-control",
-								"select": "form-select"
-							}
-						%}
+					{% for element_id in section.displayOrder %}
+					{% set element = section.elements[element_id] %}
 
-						<div class="mb-3 {{type2divclass.get(element.type)}}">
-							<label
-								for="{{section_id}}-{{element_id}}"
-								class="{{type2labelclass.get(element.type)}}"
-							>
-								{{element.data.label}}
-								{% if element.data.required %}
-									{% if element.data.required == "true" %}
-									<span class="text-danger">*</span>
-									{% endif%}
-								{% endif%}
+					{%
+					set type2divclass = {
+					"checkbox": "form-check",
+					"text": "",
+					"textarea": "",
+					"file": "",
+					"number": "form-outline"
+					}
+					%}
+					{%
+					set type2labelclass = {
+					"checkbox": "form-check-label",
+					"text": "form-label",
+					"textarea": "form-label",
+					"file": "form-label",
+					"number": "form-label"
+					}
+					%}
+					{%
+					set type2inputclass = {
+					"checkbox": "form-check-input",
+					"text": "form-control",
+					"textarea": "form-control",
+					"file": "form-control",
+					"radio": "form-check-input",
+					"number": "form-control",
+					"select": "form-select"
+					}
+					%}
+
+					<div class="mb-3 {{type2divclass.get(element.type)}}">
+						<label for="{{section_id}}-{{element_id}}" class="{{type2labelclass.get(element.type)}}">
+							{{element.data.label}}
+							{% if element.data.required %}
+							{% if element.data.required == "true" %}
+							<span class="text-danger">*</span>
+							{% endif%}
+							{% endif%}
+						</label>
+						{% if element.type == "radio" %}
+						{% for option_id in element.data.options.displayOrder %}
+						{% set option = element.data.options.options[option_id] %}
+						<div class="form-check">
+							<input form="main-form" class="{{type2inputclass.get(element.type)}}" type="{{element.type}}"
+								name="{{section_id}}_{{element_id}}" value="{{option_id}}"
+								id="{{section_id}}-{{element_id}}-{{option_id}}" {% if form_data.get(section_id, {}).get(element_id, ''
+								)==option_id %} checked {% endif %}>
+							<label class="{{type2labelclass.get(element.type)}}" for="{{section_id}}-{{element_id}}-{{option_id}}">
+								{{option.label}}
 							</label>
-							{% if element.type == "radio" %}
-								{% for option_id in element.data.options.displayOrder %}
-									{% set option = element.data.options.options[option_id] %}
-									<div class="form-check">
-										<input
-											form="main-form"
-											class="{{type2inputclass.get(element.type)}}"
-											type="{{element.type}}"
-											name="{{section_id}}_{{element_id}}"
-											value="{{option_id}}"
-											id="{{section_id}}-{{element_id}}-{{option_id}}"
-											{% if form_data.get(section_id, {}).get(element_id, '') == option_id %}
-											checked
-											{% endif %}
-										>
-										<label
-											class="{{type2labelclass.get(element.type)}}"
-											for="{{section_id}}-{{element_id}}-{{option_id}}"
-										>
-											{{option.label}}
-										</label>
-									</div>
-								{% endfor %}
-							{% elif element.type == "checkbox" %}
-								{% for option_id in element.data.options.displayOrder %}
-									{% set option = element.data.options.options[option_id] %}
-									<div class="form-check">
-										<input
-											form="main-form"
-											class="{{type2inputclass.get(element.type)}}"
-											type="{{element.type}}"
-											name="{{section_id}}_{{element_id}}[]"
-											value="{{option_id}}"
-											id="{{section_id}}-{{element_id}}-{{option_id}}"
-											{% if option_id in form_data.get(section_id, {}).get(element_id, '') %}
-												checked
-											{% endif %}
-										>
-										<label
-											class="{{type2labelclass.get(element.type)}}"
-											for="{{section_id}}-{{element_id}}-{{option_id}}"
-										>
-											{{option.label}}
-										</label>
-									</div>
-								{% endfor %}
-							{% elif element.type == "select" %}
-								<select
-									form="main-form"
-									{% if element.data.multiple %}
-									multiple
-									name="{{section_id}}_{{element_id}}[]"
-									{% else %}
-									name="{{section_id}}_{{element_id}}"
-									{% endif %}
-									id="{{section_id}}-{{element_id}}"
-									class="{{type2inputclass.get(element.type)}}"
-									aria-label="{{element.data.label}}"
-								>
-								{% for option_id in element.data.options.displayOrder %}
-									{% set option = element.data.options.options[option_id] %}
-										{% if option_id in form_data.get(section_id, {}).get(element_id, '') %}
-										<option value="{{option_id}}" selected>{{option.label}}</option>
-										{% else %}
-										<option value="{{option_id}}">{{option.label}}</option>
-										{% endif %}
-									{% endfor %}
-								</select>
-							{% elif element.type == "textarea" %}
-							<textarea
-								form="main-form"
-								class="{{type2inputclass.get(element.type)}}"
-								id="{{section_id}}-{{element_id}}"
-								name="{{section_id}}_{{element_id}}"
-								{% if element.data.rows %}
-									rows={{element.data.rows}}
-								{% endif %}
-								{% if element.data.cols %}
-									cols={{element.data.cols}}
-								{% endif %}
-							>
+						</div>
+						{% endfor %}
+						{% elif element.type == "checkbox" %}
+						{% for option_id in element.data.options.displayOrder %}
+						{% set option = element.data.options.options[option_id] %}
+						<div class="form-check">
+							<input form="main-form" class="{{type2inputclass.get(element.type)}}" type="{{element.type}}"
+								name="{{section_id}}_{{element_id}}[]" value="{{option_id}}"
+								id="{{section_id}}-{{element_id}}-{{option_id}}" {% if option_id in form_data.get(section_id,
+								{}).get(element_id, '' ) %} checked {% endif %}>
+							<label class="{{type2labelclass.get(element.type)}}" for="{{section_id}}-{{element_id}}-{{option_id}}">
+								{{option.label}}
+							</label>
+						</div>
+						{% endfor %}
+						{% elif element.type == "select" %}
+						<select form="main-form" {% if element.data.multiple %} multiple name="{{section_id}}_{{element_id}}[]" {%
+							else %} name="{{section_id}}_{{element_id}}" {% endif %} id="{{section_id}}-{{element_id}}"
+							class="{{type2inputclass.get(element.type)}}" aria-label="{{element.data.label}}">
+							{% for option_id in element.data.options.displayOrder %}
+							{% set option = element.data.options.options[option_id] %}
+							{% if option_id in form_data.get(section_id, {}).get(element_id, '') %}
+							<option value="{{option_id}}" selected>{{option.label}}</option>
+							{% else %}
+							<option value="{{option_id}}">{{option.label}}</option>
+							{% endif %}
+							{% endfor %}
+						</select>
+						{% elif element.type == "textarea" %}
+						<textarea form="main-form" class="{{type2inputclass.get(element.type)}}" id="{{section_id}}-{{element_id}}"
+							name="{{section_id}}_{{element_id}}" {% if element.data.rows %} rows={{element.data.rows}} {% endif %} {%
+							if element.data.cols %} cols={{element.data.cols}} {% endif %}>
 							{{- form_data.get(section_id, {}).get(element_id, '') -}}
-							</textarea>
-							{% elif element.type == "file" %}
-							<form
-								id="{{section_id}}_{{element_id}}_fileupload"
-								enctype="multipart/form-data"
-								method="POST"
-							>
+						</textarea>
+						{% elif element.type == "file" %}
+						<form id="{{section_id}}_{{element_id}}_fileupload" enctype="multipart/form-data" method="POST">
 							<div class="row">
-									<label>
+								<label>
 									<!-- ... -->
-									</label>
+								</label>
 								<div class="col-md-6">
-									<input
-										type="file"
-										class="{{type2inputclass.get(element.type)}}"
-										name={{section_id}}_{{element_id}}
+									<input type="file" class="{{type2inputclass.get(element.type)}}" name={{section_id}}_{{element_id}}
 										id={{section_id}}_{{element_id}}
-										data-filename="{{ form_data.get(section_id, {}).get(element_id, {}).get('filename', '') }}"
-										{% if element.data.accept %}
-											accept={{element.data.accept}}
-										{% endif %}
-										{% if element.data.required %}
-											required={{element.data.required}}
-										{% endif %}
-										{% if project.restriction_details[restriction].status == "Pending" %}
-										disabled
-										{% endif %}
-									>
+										data-filename="{{ form_data.get(section_id, {}).get(element_id, {}).get('filename', '') }}" {% if
+										element.data.accept %} accept={{element.data.accept}} {% endif %} {% if element.data.required %}
+										required={{element.data.required}} {% endif %} {% if
+										project.restriction_details[restriction].status=="Pending" %} disabled {% endif %}>
 								</div>
 								<div class="col-md-2">
-									<button
-										form="{{section_id}}_{{element_id}}_upload"
-										name="{{section_id}}_{{element_id}}_upload"
-										id="{{section_id}}_{{element_id}}_upload"
-										class="btn btn-primary"
-										{% if project.restriction_details[restriction].status == "Pending" %}
-										disabled
-										{% endif %}
-									>
-											Upload
+									<button form="{{section_id}}_{{element_id}}_upload" name="{{section_id}}_{{element_id}}_upload"
+										id="{{section_id}}_{{element_id}}_upload" class="btn btn-primary" {% if
+										project.restriction_details[restriction].status=="Pending" %} disabled {% endif %}>
+										Upload
 									</button>
 								</div>
 								<div class="col-md-2">
-									<a
-										form="{{section_id}}_{{element_id}}_delete"
-										name="{{section_id}}_{{element_id}}_delete"
-										id="{{section_id}}_{{element_id}}_delete"
-										{% if form_data.get(section_id, {}).get(element_id, {}).get('filename', false) %}
-										class="button btn btn-danger"
-										{% else %}
-										class="button disabled btn btn-danger"
-										{% endif %}
-										{% if project.restriction_details[restriction].status == "Pending" %}
-										class="button disabled btn btn-danger"
-										{% endif %}
-									>
-											Delete
+									<a form="{{section_id}}_{{element_id}}_delete" name="{{section_id}}_{{element_id}}_delete"
+										id="{{section_id}}_{{element_id}}_delete" {% if form_data.get(section_id, {}).get(element_id,
+										{}).get('filename', false) %} class="button btn btn-danger" {% else %}
+										class="button disabled btn btn-danger" {% endif %} {% if
+										project.restriction_details[restriction].status=="Pending" %} class="button disabled btn btn-danger"
+										{% endif %}>
+										Delete
 									</a>
 								</div>
 								<div class="col-md-2">
-									<a
-										form="{{section_id}}_{{element_id}}_download"
-										name="{{section_id}}_{{element_id}}_download"
-										id="{{section_id}}_{{element_id}}_download"
-										{% if form_data.get(section_id, {}).get(element_id, {}).get('filename', false) %}
-										class="button btn btn-primary"
-										{% else %}
-										class="button disabled btn btn-primary"
-										{% endif %}
-									>
-											Download
+									<a form="{{section_id}}_{{element_id}}_download" name="{{section_id}}_{{element_id}}_download"
+										id="{{section_id}}_{{element_id}}_download" {% if form_data.get(section_id, {}).get(element_id,
+										{}).get('filename', false) %} class="button btn btn-primary" {% else %}
+										class="button disabled btn btn-primary" {% endif %}>
+										Download
 									</a>
 								</div>
 							</div>
-							</form>
-							{% else %}
-							<!-- setting values for checkboxs -->
-							<input
-								form="main-form"
-								type="{{element.type}}"
-								class="{{type2inputclass.get(element.type)}}"
-								id="{{section_id}}-{{element_id}}"
-								name="{{section_id}}_{{element_id}}"
-								value="{{form_data.get(section_id, {}).get(element_id, '')}}"
-								{% if element.type == "number" %}
-									{% if element.data.min %}
-									min={{element.data.min}}
-									{% endif %}
-									{% if element.data.max %}
-									max={{element.data.max}}
-									{% endif %}
-								{% endif %}
-								{% if element.data.placeholder %}
-									placeholder="{{element.data.placeholder}}"
-								{% endif %}
-									aria-describedby="{{element_id}}"
-								{% if element.data.required %}
-									required={{element.data.required}}
-								{% endif %}
-							>
-							{% endif %}
-							{% if element.data.description %}
-								<div
-									id="{{section_id}}_{{element_id}}_description"
-									class="form-text"
-								>
-								{{element.data.description}}
-								</div>
-							{% endif %}
+						</form>
+						{% else %}
+						<!-- setting values for checkboxs -->
+						<input form="main-form" type="{{element.type}}" class="{{type2inputclass.get(element.type)}}"
+							id="{{section_id}}-{{element_id}}" name="{{section_id}}_{{element_id}}"
+							value="{{form_data.get(section_id, {}).get(element_id, '')}}" {% if element.type=="number" %} {% if
+							element.data.min %} min={{element.data.min}} {% endif %} {% if element.data.max %}
+							max={{element.data.max}} {% endif %} {% endif %} {% if element.data.placeholder %}
+							placeholder="{{element.data.placeholder}}" {% endif %} aria-describedby="{{element_id}}" {% if
+							element.data.required %} required={{element.data.required}} {% endif %}>
+						{% endif %}
+						{% if element.data.description %}
+						<div id="{{section_id}}_{{element_id}}_description" class="form-text">
+							{{element.data.description}}
 						</div>
-						{% endfor %}
+						{% endif %}
+					</div>
+					{% endfor %}
 				</div>
 			</div>
 		</div>
@@ -377,33 +254,20 @@
 </div>
 
 <div class="row mt-5">
-	<a
-		id="cancel"
-		style="button; width:25%;margin-left: auto;margin-right: auto;"
-		class="btn btn-danger"
-		href="{{url_for('project.project', project_id = project.id)}}"
-	>
+	<a id="cancel" style="button; width:25%;margin-left: auto;margin-right: auto;" class="btn btn-danger"
+		href="{{url_for('project.project', project_id = project.id)}}">
 		Cancel
 	</a>
 	{% if project.restriction_details[restriction].status == "Pending" %}
-	<button
-		class="btn btn-primary"
-		style="width:25%;margin-left: auto;margin-right: auto;"
-		disabled
-	>
+	<button class="btn btn-primary" style="width:25%;margin-left: auto;margin-right: auto;" disabled>
 		Submit
 	</button>
 	{% else %}
-	<input
-		form="main-form"
-		id="save"
-		type="submit"
-		class="button btn btn-primary"
-		style="width:25%;margin-left: auto;margin-right: auto;"
-	>
+	<input form="main-form" id="save" type="submit" class="button btn btn-primary"
+		style="width:25%;margin-left: auto;margin-right: auto;">
 	{% endif %}
 	<!-- <button id="save" type="button" class="btn btn-primary" style="width:25%;margin-left: auto;margin-right: auto;"> -->
-		<!-- Save -->
+	<!-- Save -->
 	<!-- </button> -->
 </div>
 
@@ -419,31 +283,18 @@
 			<div class="modal-body">
 				<label for="project_restrictions">Restrictions</label>
 				<!-- <input class="form-control" type="text" list="restrictions-list" id="project_restrictions"> -->
-				<select
-					multiple
-					id="restrictions-list"
-					class="form-control"
-					id="project_restrictions"
-				>
+				<select multiple id="restrictions-list" class="form-control" id="project_restrictions">
 				</select>
 				<div id="add-restrictions-error">
 				</div>
 			</div>
 			<div class="modal-footer">
-				<button
-					id="cancel_add_restrictions"
-					type="button"
-					class="form-control btn btn-primary mt-2"
-					data-bs-dismiss="modal"
-				>
+				<button id="cancel_add_restrictions" type="button" class="form-control btn btn-primary mt-2"
+					data-bs-dismiss="modal">
 					Cancel
 				</button>
 				<!-- ajax -->
-				<button
-					id="add_restrictions"
-					type="button"
-					class="form-control btn btn-success mt-2"
-				>
+				<button id="add_restrictions" type="button" class="form-control btn btn-success mt-2">
 					Save
 				</button>
 			</div>
