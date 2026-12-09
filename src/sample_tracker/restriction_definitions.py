@@ -13,7 +13,7 @@ HTA = RestrictionDefinition(
     description = "Human Tissue Act Relevent Samples",
     # based loosly on Open Survey format - modified to fit this project's needs
     # https://youropinion.is/en/docs/survey-format
-    requirements = read_config('./config/hta-requirements.json')
+    requirements = read_and_deref_json5('./config/core-facility-study-submission.json5')
 )
 
 
