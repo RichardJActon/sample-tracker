@@ -14,24 +14,23 @@
 
 {% block content %}
 <div class="row">
-	<h3 class="text-center">{{project.title}} (Project {{project.id}})</h3>
-</div>
-
-<div class="row">
-	<p class="text-center">
-		<span
-			class="badge text-bg-{{ ApprovalStatus(project.restriction_details[restriction].status).get_colour_class() }}">
-			{{ project.restriction_details[restriction].status }}
-		</span>
-		| {{ project.owner }}
+	<h3 class="text-center">{{project.title}}</h3>
+	<p class="text-center">(ID: {{ project.id }}) |
+		Owner: {{ project_owner }})
 	</p>
 </div>
 
 <div class="row">
-	<div class="card p-0 border-2 border-warning">
-		<div class="card-header bg-warning-subtle">
+	<div
+		class="card p-0 border-2 border-{{ ApprovalStatus(project.restriction_details[restriction].status).get_colour_class() }}">
+		<div
+			class="card-header bg-{{ ApprovalStatus(project.restriction_details[restriction].status).get_colour_class() }}-subtle">
 			<h5 class="card-title">
-				Approval
+				Approval Status
+				<span
+					class="badge text-bg-{{ ApprovalStatus(project.restriction_details[restriction].status).get_colour_class() }}">
+					{{ project.restriction_details[restriction].status }}
+				</span>
 			</h5>
 		</div>
 		<div class="card-body">

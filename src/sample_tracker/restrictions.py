@@ -89,6 +89,7 @@ def construct_bp(engine):
     def restrictions(project_id, restriction):
         person = get_current_person(engine, session)
         project = engine.find_one(Project, Project.id == ObjectId(project_id))
+        project_owner = engine.find_one(Person, Person.id == project.owner).username
         if can_person_edit_project(person, project):
             project_restrictions = [x.value for x in project.restrictions]
             try:
@@ -116,6 +117,7 @@ def construct_bp(engine):
             "pages/restrictions.html",
             person = person,
             project = project,
+            project_owner = project_owner,
             restriction_details = restriction_details,
             restriction = restriction,
             ApprovalStatus = ApprovalStatus,
