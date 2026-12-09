@@ -37,6 +37,10 @@
     elem.data.placeholder %} placeholder="{{ elem.data.placeholder }}" {% endif %} {% if elem.data.condition %}
     data-condition='{{ elem.data.condition|tojson }}' {% endif %} data-qtype="String">
   {% elif elem.data.get("multiline", False) == True %}
+  <label for="{{ col_id }}_{{ elem_id }}" class="form-label">
+    {{- elem.data.label -}}
+    {{ req(elem.data.required) }}
+  </label>
   <textarea form="{{form_id}}" class="form-control dynamic-form" id="{{col_id}}_{{elem_id}}"
     name="{{col_id}}_{{elem_id}}" {% if elem.data.placeholder %} placeholder="{{elem.data.placeholder}}" {% endif %} {%
     if elem.data.condition %} data-condition='{{elem.data.condition|tojson}}' {% endif %} data-qtype="String" {% if
@@ -101,7 +105,6 @@ I've extended the OSF with a 'type' element to suggest the interaction type to b
   </div>
   {% endfor %}
   {% elif elem.data.type == "dropdown" %}
-  <!-- dropdown case requires testing!! -->
   <select form="{{ form_id }}" name="{{col_id}}_{{elem_id}}" id="{{ col_id }}_{{ elem_id }}"
     class="form-select dynamic-form" aria-label="{{ elem.data.label }}">
     {% for option_id in elem.data.options.displayOrder %}
@@ -134,7 +137,7 @@ I've extended the OSF with a 'type' element to suggest the interaction type to b
   </div>
   {% endfor %}
   {% elif elem.data.type == "select" %}
-  <!-- dropdown case requires testing!! -->
+  <!-- select case requires testing!! -->
   <select multiple form="{{ form_id }}" name="{{col_id}}_{{elem_id}}" id="{{ col_id }}_{{ elem_id }}"
     class="form-select dynamic-form" aria-label="{{ elem.data.label }}">
     {% for option_id in elem.data.options.displayOrder %}
@@ -150,10 +153,12 @@ I've extended the OSF with a 'type' element to suggest the interaction type to b
 {% endmacro %}
 
 {% macro file_elem(elem, elem_id, collection, col_id, disabled) %}
-<form id="{{col_id}}_{{elem_id}}_fileupload" enctype="multipart/form-data" method="POST">
+<form id="{{col_id}}_{{elem_id}}_fileupload" enctype="multipart/form-data" method="POST" {% if elem.data.condition and
+  not form_data.get(col_id, {}).get(elem_id, False) %} hidden {% endif %}>
   <div class="row">
-    <label>
-      <!-- ... -->
+    <label for="{{ col_id }}_{{ elem_id }}" class="form-label">
+      {{- elem.data.label -}}
+      {{ req(elem.data.required) }}
     </label>
     <div class="col-md-6">
       <input type="file" class="form-control" name={{col_id}}_{{elem_id}} id={{col_id}}_{{elem_id}}
@@ -210,7 +215,7 @@ I've extended the OSF with a 'type' element to suggest the interaction type to b
     data-messagefalse={{ elem.data.messagefalse|tojson }} data-messagetrue={{ elem.data.messagetrue|tojson }} {% endif
     %}>{{- elem.data.messagefalse -}}</div>
 </div>
-{% endmacro %}the
+{% endmacro %}
 
 <!-- macro lookup -->
 
