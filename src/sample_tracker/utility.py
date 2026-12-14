@@ -253,3 +253,34 @@ def read_configs(dir: Path) -> dict:
         res[d.get("version")] = d
     return res
 
+def convert_bool_strings_inplace(data: dict) -> dict:
+    """
+    Recursively traverses a dictionary/list and converts
+    strings "True" and "False" to actual booleans in-place.
+
+    :param data:
+    :type dict: 
+    :return:
+    :rtype: dict
+    """
+    if isinstance(data, dict):
+       for key, value in data.items():
+           if value == "True":
+               data[key] = True
+           elif value == "False":
+               data[key] = False
+           elif isinstance(value, (dict, list)):
+               # Recurse into the nested object
+               convert_bool_strings_inplace(value)
+
+    elif isinstance(data, list):
+       for i, value in enumerate(data):
+           if value == "True":
+               data[i] = True
+           elif value == "False":
+               data[i] = False
+           elif isinstance(value, (dict, list)):
+               # Recurse into the nested object
+               convert_bool_strings_inplace(value)
+
+    return data
