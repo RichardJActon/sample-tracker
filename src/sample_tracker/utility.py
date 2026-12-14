@@ -15,6 +15,7 @@ from wonderwords import (
 import json
 import json5
 import jsonref
+from pathlib import Path
 
 def args_to_dict(args: ImmutableMultiDict) -> dict[str, Any]:
     """
@@ -204,13 +205,51 @@ def project_slug_gen():
 
     return project_slug
 
-def read_config(path):
+def read_config(path: Path) -> dict:
+    """
+    read a json config file at the path provided
+
+    :param path:
+    :type Path: 
+    :return:
+    :rtype: dict
+    """
     with open(path, "r") as file:
         data = json.load(file)
     return data
 
-def read_and_deref_json5(file_path):
-    with open(file_path, "r") as f:
-        raw = json5.load(f)
-    return jsonref.loads(json.dumps(raw))
+def read_and_deref_json5(file_path: Path) -> dict:
+    """
+    read and defererence the json5 config file at the path provided
+
+    :param file_path:
+    :type Path: 
+    :return:
+    :rtype: dict
+    """
+    try:
+        with open(file_path, "r") as f:
+            raw = json5.load(f)
+    except Exception as e:
+        raise e
+    try:
+        derefed =  jsonref.loads(json.dumps(raw))
+    except Exception as e:
+        raise e
+    return derefed
+
+def read_configs(dir: Path) -> dict:
+    """
+    read and defererence the json5 config files in directory provided
+
+    :param dir:
+    :type Path: 
+    :return:
+    :rtype: dict
+    """
+    res = {}
+    for x in dir.glob("*.json5"):
+        d = read_and_deref_json5(x)
+        res[d.get("version")] = d
+    return res
 
