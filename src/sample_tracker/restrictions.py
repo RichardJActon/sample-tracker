@@ -86,7 +86,7 @@ def construct_bp(engine):
             engine.save(project)
             current_app.logger.info(f"restriction {restriction_value} removed from project {project_id}")
         else:
-            return Response("No authorised to remove restriction project", status=403)
+            return Response("Not authorised to remove restriction project", status=403)
         return redirect(url_for("project.project", project_id = project_id))
 
     @bp.route("/project/restrictions/<project_id>/<restriction>", methods = ["GET", "POST"])
