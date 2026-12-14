@@ -31,6 +31,23 @@ from flask import (
 
 from sample_tracker.restriction_definitions import *
 
+def add_restrictions(project: Project, restrictions: list) -> None:
+    restrictions = {Restriction(x) for x in restrictions}
+    project.restrictions = list(set(project.restrictions) | restrictions)
+    # don't delete exisiting restriction details when adding more
+    # don't present existing restrictions in add dialog
+    # allow deletion of restrictions by editors prior to initial submission
+    # allow admin / relevant restriction role deletion of restrictions
+    project.restriction_details = deep_update(
+        project.restriction_details,
+        dict(zip(
+            restrictions, [{
+                "status": ApprovalStatus.notsubmitted,
+                "version": globals().get(x.value).get_latest_requirements_version()
+            } for x in restrictions]
+        ))
+    )
+
 def construct_bp(engine):
     bp = Blueprint("restrictions", __name__)
 
@@ -42,19 +59,7 @@ def construct_bp(engine):
         project_id = form.get("project_id")
         project = engine.find_one(Project, Project.id == ObjectId(project_id))
         if can_person_edit_project(person, project):
-            restrictions = {Restriction(x) for x in form.get("project_restrictions").split(",")}
-            project.restrictions = list(set(project.restrictions) | restrictions)
-            # don't delete exisiting restriction details when adding more
-            # don't present existing restrictions in add dialog
-            # allow deletion of restrictions by editors prior to initial submission
-            # allow admin / relevant restriction role deletion of restrictions
-            project.restriction_details = deep_update(
-                project.restriction_details,
-                dict(zip(
-                    restrictions,
-                    [{"status": ApprovalStatus.notsubmitted} for x in range(len(restrictions))]
-                ))
-            )
+            add_restrictions(project, form.get("project_restrictions").split(","))
             engine.save(project)
             current_app.logger.info(form)
             # restrictions = {Restriction(x) for x in form.get("project_restrictions").split(",")}

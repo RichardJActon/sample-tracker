@@ -1,0 +1,247 @@
+{
+    version: "2026-11-16_0",
+    collections: {
+        "company-details": {
+            name: "Company Details",
+            elements: {
+                "company-name": {
+                    type: "String",
+                    data: {label: "Company Name"}
+                },
+                "person-responsible": {
+                    type: "String",
+                    data: {label: "Person Responsible"}
+                },
+            },
+            displayOrder: ["company-name", "person-responsible"]
+        },
+        "human-material": {
+            name: "Human Material",
+            elements: {
+                "company-study-id": {
+                    type: "String",
+                    data: {label: "Company provided Study ID"}
+                },
+                "material-description": {
+                    type: "String",
+                    data: {
+                        label: "Description of material",
+                        multiline: true
+                    }
+                },
+                "project-title-description": {
+                    type: "String",
+                    data: {
+                        label: "Project Title and Description",
+                        multiline: true
+                    }
+                },
+                "facility-equipment-requirements": {
+                    type: "String",
+                    data: {
+                        label: "Facility/Equipment Requirements",
+                        multiline: true
+                    }
+                },
+                "sample-origin": {
+                    type: "String",
+                    data: {
+                        label: "Origin of samples",
+                        description: "e.g. commercial supplier, tissue bank, colected under a Company sponsored study"
+                    }
+                },
+                "dna-rna": {
+                    type: "Boolean",
+                    data: {
+                        label: "Will the material be used for the analysis of DNA or RNA?",
+                        options: {
+                            options: {
+                                yes: { label: "yes"},
+                            },
+                            displayOrder: ["yes"]
+                        },
+                    }
+                },
+            },
+            displayOrder: ["company-study-id", "material-description", "project-title-description", "facility-equipment-requirements", "sample-origin", "dna-rna"]
+        },
+        "ethical-approval": {
+            name: "Ethical Approval",
+            elements: {
+                "rec-approval-date": {
+                    type: "Date",
+                    data: {
+                        label: "REC Approval Date",
+                        description: "* Research Ethics Committee"
+                    }
+                },
+                "rec-expiry-date": {
+                    type: "Date",
+                    data: {
+                        label: "REC Expiry Date",
+                        description: "* Research Ethics Committee"
+                    }
+                },
+                "iras-projec-id": {
+                    type: "String",
+                    data: {
+                        label: "IRAS Project ID"
+                    }
+                },
+                "rec-reference": {
+                    type: "String",
+                    data: {
+                        label: "REC Reference"
+                    }
+                },
+                "hra-project-id": {
+                    type: "Date",
+                    data: {
+                        label: "HRA Project ID (if applicable)"
+                    }
+                },
+            },
+            displayOrder: ["rec-approval-date", "rec-expiry-date", "iras-projec-id", "rec-reference", "hra-project-id"]
+        },
+        consent: {
+            name: "Consent",
+            elements: {
+                "consent-status": {
+                    type: "SelectOne",
+                    data: {
+                        type: "dropdown",
+                        label: "Consent Status",
+                        options: {
+                            options: {
+                                confirmed: {label: "Confirmed"},
+                                restricted: {label: "Restricted"},
+                                withdrawn: {label: "Withdrawn"},
+                                na: {label: "Not Applicable"} 
+                            },
+                            displayOrder: ["confirmed", "restricted", "withdrawn", "na"]
+                        }
+                    }
+                },
+                "analysis-covered-by-consent": {
+                    type: "SelectOne",
+                    data: {
+                        label: "(Please confirm whether the required analysis is covered under the relevant consent)",
+                        description: "If consent is not applicable, please select the excepted purpose your are operating under",
+                        options: {
+                            options: {
+                                existing: {label: "Existing Holdings (sch 4, para 7 HTA)"},
+                                living: {label: "Living Persons (sch 4, para 10 HTA)"},
+                                imported: {label: "Imported Tissue (sch 4, para 11 HTA)"}
+                            },
+                            displayOrder: ["existing", "living", "imported"]
+                        }
+                    }
+                },
+                "consent-evidence": {
+                    type: "SelectOne",
+                    data: {
+                        label: "Consent Evidence",
+                        options: {
+                            options: {
+                                "consent-form": {label: "Consent Form and PIS"},
+                                "supplier-assurance": {label: "Supplier Assurance"},
+                                "service-contract": {label: "Service Contract"}
+                            },
+                            displayOrder: ["consent-form", "supplier-assurance", "service-contract"]
+                        }
+                    }
+                },
+                "document-id": {
+                    type: "String",
+                    data: {label: "Document ID"}
+                },
+                "document": {
+                    type: "File",
+                    data: {
+                        label: "Document",
+                        description: "Copy of the consent evidence"
+                    }
+                },
+                "permitted-purposes": {
+                    type: "String",
+                    data: {
+                        label: "Permitted Purposes",
+                        multiline: true
+                    }
+                },
+                "scope-and-restrictions": {
+                    type: "String",
+                    data: {
+                        label: "Scope and Restrictions",
+                        multiline: true
+                    }
+                },
+                "dna-rna-consent": {
+                    type: "SelectOne",
+                    data: {
+                        label: "If the material is to be used for the analysis of DNA or RNA, do you hold qualifying consent?",
+                        options: {
+                            options: {
+                                yes: {label: "Yes"},
+                                "third-party": {label: "Consent obtained by third party (e.g. collaborator or tissue bank), documentation available"},
+                                no: {label: "No"},
+                            },
+                            displayOrder: ["yes", "third-party", "no"]
+                        }
+                    }
+                },
+                "dna-rna-excepted-purpose": {
+                    type: "SelectOne",
+                    data: {
+                        label: "If no, please select the excepted purpose you are analysing the DNA/RNA under",
+                        options: {
+                            options: {
+                                "consent-form": {label: "Consent Form and PIS"},
+                                "supplier-assurance": {label: "Supplier Assurance"},
+                                "service-contract": {label: "Service Contract"}
+                            },
+                            displayOrder: ["consent-form", "supplier-assurance", "service-contract"]
+                        }
+                    }
+                },
+            },
+            displayOrder: ["consent-status", "analysis-covered-by-consent", "consent-evidence", "document-id", "document", "permitted-purposes", "scope-and-restrictions", "dna-rna-consent", "dna-rna-excepted-purpose"]
+        },
+        internal: {
+            name: "Internal Babraham Use Only",
+            elements: {
+                "relevant-material": {
+                    type: "SelectOne",
+                    data: {
+                        type: "dropdown",
+                        label: "Relevant Material Categorisation",
+                        options: {
+                            options: {
+                                relevant: {label: "Relevant"},
+                                "non-relevant": {label: "Non Relevant"},
+                            },
+                            displayOrder: ["relevant", "non-relevant" ]
+                        }
+                    }
+                },
+                "internal-id-hrt": {
+                    type: "String",
+                    data: {label: "Internal ID: HRT"}
+                },
+                "contract-id": {
+                    type: "String",
+                    data: {label: "Contract ID"}
+                },
+                "h-and-s-ra": {
+                    type: "String",
+                    data: {
+                        label: "H&S RA",
+                        description: "Health and Safety Risk Assessment"
+                    }
+                },
+            },
+            displayOrder: ["relevant-material", "internal-id-hrt", "contract-id", "h-and-s-ra"]
+        }
+    },
+    displayOrder: ["company-details", "human-material", "ethical-approval", "consent", "internal"]
+}

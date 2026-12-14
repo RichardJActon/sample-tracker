@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     document.getElementById("checkowner").addEventListener("click", checkowner);
     document.getElementById("saveproject").addEventListener("click", saveproject);
+    // document.getElementById("saveproject").addEventListener("click", submit_onboarding_form);
 
     document.getElementById("addtag").addEventListener("click", add_tag);
     document.querySelectorAll(".tagclose").forEach(function(el) {
@@ -292,6 +293,9 @@ function saveproject() {
         return response.text()
     })
     .then(project_id => {
+        submit_onboarding_form(project_id)
+    // })
+    // .then(project_id => {
         window.location.href = "/project/" + project_id
     })
     .catch(() => {
@@ -299,6 +303,7 @@ function saveproject() {
         editModal.show()
         document.getElementById("saveproject").disabled = false;
     })
+
 }
 
 function checkowner() {
@@ -353,25 +358,24 @@ function checkowner() {
     })
 }
 
-// function submit_form() {
-//   const form = document.getElementById("modal-survey-test")
-//   form.preventDefault
-//   let formData = new FormData(form)
-//   fetch("/",{
-//     method: "POST",
-//     body: formData
-//   })
-//   .then(response => {
-//     if(!response.ok) throw new Error("Request failed");
-//     return response.text();
-//   })
-//   // .then(
-    
-//   // )
-//   .catch(message => {
-//         console.log(message)
-//         console.log("Failed to upload status")
-//         return
-//     })
-// }
+function submit_onboarding_form(project_id) {
+    const form = document.getElementById("onboarding-modal-form")
+    form.preventDefault
+    let formData = new FormData(form)
+    formData.append("project_id", project_id)
+    fetch("/project/onboarding",{
+        method: "POST",
+        body: formData
+    })
+    .then(response => {
+        if(!response.ok) throw new Error("Request failed");
+        return response.text();
+    })
+    .catch(message => {
+        console.log(message)
+        console.log("Failed to upload onboarding responses")
+        return
+    })
+    return project_id
+}
 

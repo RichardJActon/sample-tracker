@@ -1,12 +1,27 @@
 from sample_tracker.datamodel import (
     Restriction,
-    RestrictionDefinition
+    RestrictionDefinition,
+    OnboardingQuestionsDefinition,
 )
 import json
 from sample_tracker.utility import (
     read_and_deref_json5,
-    read_config,
+    read_configs,
 )
+from pathlib import Path
+import os
+
+# config/<restrivtion>/YYYY-mm-dd_v_<descritive-name>.json5
+
+try:
+    config_path = Path(__file__).parent.parent.parent / os.environ.get("APP_CONFIG_PATH", "./config/config.yaml")
+    # config_path.parent
+except Exception as e:
+    # ensure module can still load in the event of an issue with loading the config
+    config = {"APP_VERSION_INFO": {"TAG": "unknown","HASH": "unkown"}}
+    raise Warning("unable to load config!" + str(e))
+
+config_dir_path = config_path.parent
 
 HTA = RestrictionDefinition(
     name = Restriction.HTA, # "HTA",
@@ -29,5 +44,10 @@ Radiation = RestrictionDefinition(
     # requirements = read_config('./config/radiation-requirements.json')
 )
 
-onboarding_questions = read_and_deref_json5("./config/onboarding-questions.json5")
+
+OnboardingQuestions = OnboardingQuestionsDefinition(
+    questions = read_configs(config_dir_path / "onboarding")
+)
+# onboarding_questions = read_and_deref_json5("./config/onboarding-questions.json5")
+# onboarding_questions = read_configs(config_dir_path / "onboarding")
 

@@ -24,6 +24,7 @@ from sample_tracker.utility import (
     args_to_dict,
     nest_dict,
     deep_update,
+    convert_bool_strings_inplace,
 )
 from sample_tracker.auth import requires_auth
 from sample_tracker.permissions import (
@@ -44,8 +45,8 @@ from sample_tracker.datamodel import (
     Restriction,
 )
 
-from sample_tracker.restrictions import *
-from sample_tracker.restriction_definitions import onboarding_questions
+from sample_tracker.restrictions import add_restrictions
+from sample_tracker.restriction_definitions import OnboardingQuestions
 
 def construct_bp(engine):
     bp = Blueprint("project", __name__)# , url_prefix="/project")
@@ -159,14 +160,19 @@ def construct_bp(engine):
         # If it's a new project they need to be an admin
         # if project_id is None and not person.is_admin:
         #     raise Exception("Admins only")
-
+        onboarding_questions_version = None
         if project_id is None and person.can_create_project():
+            onboarding_questions_version = OnboardingQuestions.get_latest_questions_version()
             project = Project(
                 owner = person.id,
                 title = "",
                 authorizations = dict(
                     {str(person.id): dict({"edit":0, "view":0})}
-                )
+                ),
+                onboarding = {
+                    "version": onboarding_questions_version,
+                    "form_data": {}
+                }
             )
             new = True
             # engine.save(project)
@@ -174,7 +180,7 @@ def construct_bp(engine):
             project = engine.find_one(Project, Project.id == ObjectId(project_id))
             if not project:
                 raise Exception(f"Project {project_id} not found")
-
+            onboarding_questions_version = project.onboarding.get("version")
             # To do this they either need to be an admin or they need to own the project
             if not can_person_edit_project(person, project):
                 current_app.logger.info(f"{person.username} attempted to edit {project.id}")
@@ -185,10 +191,31 @@ def construct_bp(engine):
         return render_template(
             "pages/edit_project.html",
             new = new, project = project, person = person, users = users,
-            osf = onboarding_questions,
-            form_data = project.onboarding, # [onboarding_questions["version"]],
+            osf = OnboardingQuestions.questions[onboarding_questions_version],
+            form_data = project.onboarding.get("form_data"),
             authorizations = Authorizations
         )
+
+    @bp.route("/project/onboarding", methods = ['GET', 'POST'])
+    @requires_auth
+    def save_onboarding_responses():
+        form_data = get_form()
+        project = engine.find_one(Project, Project.id == ObjectId(form_data.pop("project_id")))
+        person = get_current_person(engine, session)
+        try:
+            if can_person_edit_project(person, project):
+                project.onboarding = deep_update(
+                    project.onboarding,
+                    {"form_data": nest_dict(convert_bool_strings_inplace(form_data))}
+                )
+                engine.save(project)
+                return "OK"
+            else:
+                raise Exception(f"{person.username} does not have permission to edit project {project.id}")
+        except Exception as e:
+            current_app.logger.exception(str(e))
+            return Response("not authorised to update project", status=403)
+            
 
     @bp.route("/project/update_user_auth", methods = ['POST', 'GET'])
     @requires_auth
@@ -247,6 +274,7 @@ def construct_bp(engine):
                 # date_created,
                 tags = tags,
                 # samples = [],
+                onboarding = {"version": OnboardingQuestions.get_latest_questions_version()},
                 authorizations = {
                     str(owner.id): {"edit":0, "view":0},
                     # The person who created the project should also be able
@@ -257,12 +285,7 @@ def construct_bp(engine):
 
 
             if form.get("project_restrictions", False):
-                restrictions = [Restriction(x) for x in form.get("project_restrictions").split(",")]
-                project.restrictions = restrictions
-                project.restriction_details = dict(zip(
-                    restrictions,
-                    [{"status": ApprovalStatus.notsubmitted} for x in range(len(restrictions))]
-                ))
+                add_restrictions(project, form.get("project_restrictions").split(","))
                 
             engine.save(project)
             return str(project.id)
@@ -360,6 +383,7 @@ def construct_bp(engine):
                             {
                                 restriction: {
                                     "form_data": {
+                                        # !! version info 
                                         id.split("_")[0]: {
                                             id.split("_")[1]: {
                                                 "objectId": str(file_object.id),

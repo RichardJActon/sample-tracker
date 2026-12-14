@@ -191,6 +191,24 @@ class RestrictionDefinition(Model):
     description: str
     requirements: dict[str,Any] = Field(default = dict())
     
+class OnboardingQuestionsDefinition(Model):
+    questions: dict
+    def get_latest_questions_version(self):
+        details = self.questions
+        return sorted(details.keys()).pop()
+
+    def get_latest_questions(self):
+        return self.questions.get(self.get_latest_questions_version())
+
+    def get_questions_version(self, version):
+        reqs = self.questions.get(version, False)
+        if reqs is False:
+            raise Exception(f"""
+            No questions with the version {version}
+            Available versions are: {', '.join(self.questions.keys())}
+            """)
+        return reqs
+
 class Person(AppVersionInfo, Model):
     """
     :Args:
