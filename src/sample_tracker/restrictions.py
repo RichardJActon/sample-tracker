@@ -111,7 +111,11 @@ def construct_bp(engine):
             # print({restriction: {"form_data": nest_dict(get_form())}})
             project.restriction_details = deep_update(
                 project.restriction_details,
-                {restriction: {"form_data": nest_dict(get_form())}}
+                ## !! version info
+                {restriction: {
+                    "version": project.restriction_details.get(restriction).get("version"),
+                    "form_data": nest_dict(get_form())}
+                }
             )
             engine.save(project)
            
@@ -126,7 +130,10 @@ def construct_bp(engine):
             restriction_details = restriction_details,
             restriction = restriction,
             ApprovalStatus = ApprovalStatus,
-            restriction_definition = globals().get(restriction)
+            restriction_definition = globals().get(restriction).get_requirements_version(
+                restriction_details["version"]
+                # project.restriction_details.get(restriction).get("version")
+            )
         ) 
 
     @bp.route("/project/restriction_approval_status/", methods = ["GET", "POST"])

@@ -167,7 +167,6 @@ class Project(AppVersionInfo, Model):
         return {m.value for m in self.restrictions}
 
 
-
 class Role(EnumExtra, str, Enum):
     create = "Create"
     admin = "Admin"
@@ -190,6 +189,22 @@ class RestrictionDefinition(Model):
     name: Restriction # str
     description: str
     requirements: dict[str,Any] = Field(default = dict())
+
+    def get_latest_requirements_version(self):
+        details = self.requirements
+        return sorted(details.keys()).pop()
+
+    def get_latest_requirements(self):
+        return self.requirements.get(self.get_latest_requirements_version())
+
+    def get_requirements_version(self, version):
+        reqs = self.requirements.get(version, False)
+        if reqs is False:
+            raise Exception(f"""
+            No requirements with the version {version}
+            Available versions are: {', '.join(self.requirements.keys())}
+            """)
+        return reqs
     
 class OnboardingQuestionsDefinition(Model):
     questions: dict

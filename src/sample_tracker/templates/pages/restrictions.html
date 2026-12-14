@@ -85,11 +85,18 @@
 {% set ns = namespace() %}
 {% set form_id = "main-form" %}
 {% set form_data = project.restriction_details[restriction].form_data %}
-{% set requirements = restriction_definition.requirements %}
+{% set requirements = restriction_definition %}
 {% include "dynamic-form-elements.html" %}
 
 <form id="{{form_id}}" method="POST">
 </form>
+<div class="row">
+	<p class="text">
+		<span class="badge text-bg-secondary">
+			form version: {{ project.restriction_details[restriction].version }}
+		</span>
+	</p>
+</div>
 <div class="row">
 	<div class="accordion" id="form-container">
 		{% for col_id in requirements.displayOrder %}
@@ -106,7 +113,7 @@
 					{% for elem_id in collection.displayOrder %}
 					{% set elem = collection.elements[elem_id] %}
 					<div class="row mb-3">
-						{% if elem.type == "File" and project.restriction_details[restriction].status == "Pending" %}
+						{% if elem.type == "File" and project.restriction_details[restriction].get("status") == "Pending" %}
 						{{ ns.form_elem_type.get(elem.type, ns.form_elem_type['Default']) (elem, elem_id, collection, col_id,
 						disabled
 						= True) }}
